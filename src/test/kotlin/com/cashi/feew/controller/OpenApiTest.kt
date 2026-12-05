@@ -1,7 +1,9 @@
 package com.cashi.feew.controller
 
 import com.cashi.feew.config.ClockConfig
+import com.cashi.feew.config.JsonAuthenticationEntryPoint
 import com.cashi.feew.config.OpenApiConfig
+import com.cashi.feew.config.SecurityConfig
 import com.cashi.feew.fee.MobileTopUpFeeRule
 import com.cashi.feew.service.FeeCalculatorService
 import org.junit.jupiter.api.Test
@@ -31,6 +33,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
     FeeCalculatorService::class,
     MobileTopUpFeeRule::class,
     FakeFeeWorkflowConfig::class,
+    SecurityConfig::class,
+    JsonAuthenticationEntryPoint::class,
 )
 class OpenApiTest {
     @Autowired
@@ -43,6 +47,16 @@ class OpenApiTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.info.title").value("Fee Workflow Service"))
             .andExpect(jsonPath("$.paths['/transaction/fee'].post.summary").exists())
+    }
+
+    @Test
+    fun `given the app when api docs are requested then basic authentication is documented and the docs need no login`() {
+        mockMvc
+            .perform(get("/v3/api-docs"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.components.securitySchemes.basicAuth.scheme").value("basic"))
+            .andExpect(jsonPath("$.security[0].basicAuth").exists())
+            .andExpect(jsonPath("$.paths['/transaction/fee'].post.responses['401']").exists())
     }
 
     @Test

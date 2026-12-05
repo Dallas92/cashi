@@ -9,6 +9,7 @@ import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -27,6 +28,7 @@ class TraceLoggingTest {
     fun `given a fee request when posted then the log lines carry a trace id and a span id`(output: CapturedOutput) {
         mockMvc.perform(
             post("/transaction/fee")
+                .with(httpBasic("fee-client", "fee-secret"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """{"transaction_id": "txn_001", "amount": 1000, "asset": "USD",

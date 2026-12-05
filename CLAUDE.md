@@ -5,6 +5,8 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 ## Stack
 
 - Kotlin, Spring Boot 4, Java 21, Maven (use the wrapper: `./mvnw`)
+- Auth: Spring Security basic authentication, one user hard-coded in `application.yaml` (`spring.security.user`), `SecurityConfig` leaves Swagger, the OpenAPI spec and `/actuator/health` open and answers 401 with `JsonAuthenticationEntryPoint`; `@WebMvcTest` tests import `SecurityConfig` and `JsonAuthenticationEntryPoint` and send `httpBasic("fee-client", "fee-secret")`
+- `TraceIdHeaderFilter` returns the trace ID in the `X-Trace-Id` response header
 - Swagger is on by default; `SWAGGER_ENABLED=false` switches it off
 - Logging: Micrometer Tracing with Brave puts `[traceId,spanId]` in every log line (`logging.pattern.correlation`); log with SLF4J (`LoggerFactory.getLogger(javaClass)`)
 - Postgres via Docker Compose, Liquibase migrations, Spring Data JPA
