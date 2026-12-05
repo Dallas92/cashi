@@ -8,13 +8,17 @@ As a **finance operator**, I want the result of every fee calculation and charge
 
 ## Acceptance criteria
 
-- Given a completed fee calculation, when it is saved, then the transaction id, amount, asset, type, fee, rate, state, description and creation time are stored in the `feew` schema.
-- Given a transaction id that already exists, when it is saved again, then no duplicate row is created.
+- Given a completed fee calculation, when it is saved, then the transaction id, amount, asset, asset type, type, fee, rate, state, description and creation time are stored in the `feew` schema.
+- Given a transaction id that already exists, when it is saved again, then no duplicate row is created and the stored row is returned unchanged.
 - Given the application starts on an empty database, when Liquibase runs, then the table is created automatically.
 - Given a stored transaction, when it is read back, then the values equal what was saved, including decimal precision.
 
 ## Notes
 
-- The table is created by a new Liquibase migration (formatted SQL, author `daulet.bulegenov`).
-- Money columns use `NUMERIC`, never floating point.
-- `transaction_id` is the primary key, which also gives idempotency in feature 05.
+- Table `feew.fee_transactions`, created by migration `002-create-fee-transactions-table.sql`. `transaction_id` is the primary key.
+- `amount` and `fee` are `NUMERIC(19,2)`, `rate` is `NUMERIC(10,6)`, `created_at` is `TIMESTAMP WITH TIME ZONE`. No floating point.
+- Enums (`asset`, `asset_type`, `type`, `state`) are stored by their names such as `USD` and `MOBILE_TOP_UP`, not by display name, so renaming a label does not break old rows.
+- Code: `FeeTransactionEntity` in `entity`, `FeeTransactionRepository` in `repository`, and `FeeTransactionService.record(...)` in `service`.
+- `record` looks the id up first and returns the existing row if there is one. Two truly simultaneous inserts of the same id are stopped by the primary key; the workflow in feature 05 serializes calls per `transaction_id`, so that case does not occur there.
+- The endpoint does not store anything yet. Feature 06 connects it.
+- The tests use `@DataJpaTest` against an in-memory H2 database in PostgreSQL mode (profile `test`, `src/test/resources/application-test.yaml`), so they need no running database. Each test is rolled back. H2 is not Postgres, so a new migration should also be tried against the compose Postgres by starting the app; migration 002 was.
