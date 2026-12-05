@@ -6,7 +6,7 @@
 
 ## Features
 
-Each feature is written as a business user story with acceptance criteria, in the order they were built. One feature is one `feature/<name>` branch and one pull request. All nine features are built; the stories were updated afterwards where later work changed them (for example 409 conflicts, the amount limit and the stored-result lookup).
+Each feature is written as a business user story with acceptance criteria, in the order they were built. One feature is one `feature/<name>` branch and one pull request. All eight features are built; the stories were updated afterwards where later work changed them (for example 409 conflicts, the amount limit and the stored-result lookup).
 
 | # | Feature | Branch | Depends on |
 |---|---------|--------|------------|
@@ -18,7 +18,6 @@ Each feature is written as a business user story with acceptance criteria, in th
 | 06 | [API and workflow integration](features/06-api-workflow-integration.md) | `feature/api-workflow-integration` | 02, 05 |
 | 07 | [BDD tests](features/07-bdd-tests.md) | `feature/bdd-tests` | 06 |
 | 08 | [More transaction types](features/08-more-transaction-types.md) | `feature/more-transaction-types` | 06 |
-| 09 | [README and architecture docs](features/09-readme-docs.md) | `feature/readme-docs` | all |
 
 ## Assumptions
 
