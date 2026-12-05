@@ -1,0 +1,34 @@
+## Summary
+
+<!-- One or two sentences: what this PR does and why. -->
+
+## Related feature
+
+<!-- Link the story in docs/, for example docs/01-fee-calculation.md -->
+
+## Type of change
+
+- [ ] Feature
+- [ ] Bug fix
+- [ ] Docs
+- [ ] Refactor
+- [ ] Chore
+
+## What's included
+
+-
+
+## Notes
+
+<!-- Behaviour changes, assumptions, trade-offs, follow-ups. Delete if none. -->
+
+## Testing
+
+<!-- How you verified it, and the commands to run it locally. Add a sample request and response for API changes. -->
+
+## Checklist
+
+- [ ] Tests added or updated, and `./mvnw test` passes
+- [ ] Docs updated if behaviour changed
+- [ ] Liquibase migration included if the schema changed
+- [ ] No unnecessary comments
