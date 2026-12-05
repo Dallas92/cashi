@@ -16,4 +16,7 @@ As a **reviewer**, I want the behaviour described as readable scenarios that run
 ## Notes
 
 - Uses Cucumber with Gherkin features. Scenarios reuse the Given / When / Then criteria from the other docs.
+- Features are in `src/test/resources/features` (fee calculation, the challenge sample, request validation, authentication, idempotency); the Kotlin steps and Spring setup are in `src/test/kotlin/com/cashi/feew/bdd`. `CucumberTest` is the JUnit runner, so `./mvnw test` runs them with everything else.
+- The scenarios call the real controller, security, validation, services and repository (in-memory H2, like the other database tests), with a fixed clock so the sample response matches the challenge to the microsecond.
+- They do not start Restate: `InProcessFeeWorkflowService` stands in for the workflow and runs the same calculate, charge and record services once per `transaction_id`. So they check what the system does, but not Restate's own durability. That round trip is still only checked by hand against Docker Compose, and Postgres is replaced by H2.
 - Unit tests for each feature are written in that feature's own branch. This feature adds the BDD layer on top.
