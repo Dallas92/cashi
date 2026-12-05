@@ -4,7 +4,7 @@
 
 ## User story
 
-As an **API client**, I want `POST /transaction/fee` to run the fee workflow and return its result, so that one request gives me the calculated and recorded fee.
+As an **API client**, I want `POST /api/v1/fee/calculate` to run the fee workflow and return its result, so that one request gives me the calculated and recorded fee.
 
 ## Acceptance criteria
 
