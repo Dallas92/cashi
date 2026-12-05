@@ -97,19 +97,6 @@ Content-Type: application/json
   "type": "Mobile Top Up"
 }
 
-### The largest allowed amount: 200, fee 1500000.00
-POST {{host}}/transaction/fee
-Authorization: Basic {{user}} {{password}}
-Content-Type: application/json
-
-{
-  "transaction_id": "demo_006",
-  "amount": 1000000000,
-  "asset": "USD",
-  "asset_type": "FIAT",
-  "type": "Mobile Top Up"
-}
-
 ### Health check, no credentials needed: 200
 GET {{host}}/actuator/health
 

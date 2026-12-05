@@ -152,7 +152,7 @@ curl localhost:8081/restate/workflow/FeeWorkflow/txn_001/attach
 
 ## Sample requests
 
-[src/test/resources/requests/](src/test/resources/requests) has ready-made requests in three files: `happy-path.http` (the challenge sample, a repeat, each transaction type, rounding, the maximum amount, health and OpenAPI), `validation-errors.http` (400 cases) and `other-errors.http` (409 conflict, missing credentials, an unavailable Restate). Open them in IntelliJ IDEA (or any editor with an HTTP client) and run the requests in order.
+[src/test/resources/requests/](src/test/resources/requests) has ready-made requests in three files: `happy-path.http` (the challenge sample, a repeat, each transaction type, rounding, health and OpenAPI), `validation-errors.http` (400 cases) and `other-errors.http` (409 conflict, missing credentials, an unavailable Restate). Open them in IntelliJ IDEA (or any editor with an HTTP client) and run the requests in order.
 
 ## Authentication
 
