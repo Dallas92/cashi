@@ -1,0 +1,73 @@
+package com.cashi.feew.service
+
+import com.cashi.feew.exception.InvalidAmountException
+import com.cashi.feew.exception.UnsupportedTransactionTypeException
+import com.cashi.feew.fee.MobileTopUpFeeRule
+import com.cashi.feew.model.AssetType
+import com.cashi.feew.model.FeeTransaction
+import com.cashi.feew.model.TransactionType
+import java.math.BigDecimal
+import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+
+class FeeCalculatorServiceTest {
+
+    private val calculator = FeeCalculatorService(listOf(MobileTopUpFeeRule()))
+
+    private fun transaction(
+        amount: String,
+        assetType: AssetType,
+        type: TransactionType,
+    ) = FeeTransaction("txn_001", BigDecimal(amount), "USD", assetType, type)
+
+    @Test
+    fun `given a mobile top up of 1000 USD when the fee is calculated then fee is 1_5 at rate 0_0015`() {
+        val result = calculator.calculate(transaction("1000", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+
+        assertEquals(BigDecimal("1.50"), result.fee)
+        assertEquals(BigDecimal("0.0015"), result.rate)
+        assertEquals("Standard fee rate of 0.15%", result.description)
+    }
+
+    @Test
+    fun `given a fiat fee with more than two decimals when calculated then it is rounded half up to two decimals`() {
+        assertEquals(BigDecimal("0.05"), calculator.calculate(transaction("33.33", AssetType.FIAT, TransactionType.MOBILE_TOP_UP)).fee)
+        assertEquals(BigDecimal("0.01"), calculator.calculate(transaction("3.34", AssetType.FIAT, TransactionType.MOBILE_TOP_UP)).fee)
+        assertEquals(BigDecimal("0.00"), calculator.calculate(transaction("3.33", AssetType.FIAT, TransactionType.MOBILE_TOP_UP)).fee)
+    }
+
+    @Test
+    fun `given a crypto asset when the fee is calculated then it keeps eight decimals`() {
+        val result = calculator.calculate(transaction("0.12345678", AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP))
+
+        assertEquals(BigDecimal("0.00018519"), result.fee)
+    }
+
+    @Test
+    fun `given an amount of zero when the fee is calculated then it is rejected`() {
+        assertThrows<InvalidAmountException> { calculator.calculate(transaction("0", AssetType.FIAT, TransactionType.MOBILE_TOP_UP)) }
+    }
+
+    @Test
+    fun `given a negative amount when the fee is calculated then it is rejected`() {
+        assertThrows<InvalidAmountException> { calculator.calculate(transaction("-10", AssetType.FIAT, TransactionType.MOBILE_TOP_UP)) }
+    }
+
+    @Test
+    fun `given a type without a fee rule when the fee is calculated then it is rejected`() {
+        val emptyCalculator = FeeCalculatorService(emptyList())
+
+        assertThrows<UnsupportedTransactionTypeException> { emptyCalculator.calculate(transaction("1000", AssetType.FIAT, TransactionType.MOBILE_TOP_UP)) }
+    }
+
+    @Test
+    fun `given a display name when mapped to a type then it matches ignoring case and spaces`() {
+        assertEquals(TransactionType.MOBILE_TOP_UP, TransactionType.fromDisplayName(" mobile top up "))
+    }
+
+    @Test
+    fun `given an unknown display name when mapped to a type then it is rejected`() {
+        assertThrows<UnsupportedTransactionTypeException> { TransactionType.fromDisplayName("Wire Transfer") }
+    }
+}
