@@ -160,7 +160,7 @@ Swagger UI, the OpenAPI spec and `/actuator/health` are open. Set `API_USERNAME`
 
 With the application running, Swagger UI is at http://localhost:8080/swagger-ui.html and the OpenAPI spec at http://localhost:8080/v3/api-docs. In Swagger UI, click **Authorize**, enter the user and password, and "Try it out" sends them with each request (the login is kept across page reloads). Set `SWAGGER_ENABLED=false` (for example in production) to turn Swagger off; then both paths return 404.
 
-Errors share one JSON shape, `{"error": "...", "message": "...", "details": [...]}`. A bad or malformed request is a 400 (`VALIDATION_ERROR` names the field, `MALFORMED_REQUEST` covers broken JSON and unknown values), missing or wrong credentials are a 401, a `transaction_id` reused with different details is a 409 `TRANSACTION_CONFLICT`, a failed workflow is a 500 and an unreachable or slow Restate is a 503. The full table of status codes and error codes is in [docs/features/02-api-contract.md](docs/features/02-api-contract.md).
+Errors share one JSON shape, `{"error": "...", "message": "...", "details": [...]}`. A bad or malformed request is a 400 (`VALIDATION_ERROR` names the field, `MALFORMED_REQUEST` covers broken JSON and unknown values), missing or wrong credentials are a 401, a `transaction_id` reused with different details is a 409 `TRANSACTION_CONFLICT`, a failed workflow is a 500 and an unreachable or slow Restate is a 503. The full table of status codes and error codes is in [docs/features/02-api-contract/spec.md](docs/features/02-api-contract/spec.md).
 
 ## Logging and tracing
 
