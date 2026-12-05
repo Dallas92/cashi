@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.Clock
@@ -122,11 +123,29 @@ class FeeControllerTest {
     }
 
     @Test
-    fun `given an unsupported type when posted then 422 with a clear message`() {
+    fun `given an unknown type when posted then 400 is returned`() {
         postFee(request(type = "\"Wire Transfer\""))
-            .andExpect(status().isUnprocessableEntity)
-            .andExpect(jsonPath("$.error").value("UNSUPPORTED_TRANSACTION_TYPE"))
-            .andExpect(jsonPath("$.message").value("Unsupported transaction type: Wire Transfer"))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.error").value("MALFORMED_REQUEST"))
+    }
+
+    @Test
+    fun `given a type with different casing when posted then 400 is returned`() {
+        postFee(request(type = "\"mobile top up\"")).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `given a missing type when posted then 400 names the type field`() {
+        postFee("""{"transaction_id": "txn_001", "amount": 1000, "asset": "USD", "asset_type": "FIAT"}""")
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.details[0].field").value("type"))
+    }
+
+    @Test
+    fun `given the documented example request when posted then the response equals the documented example`() {
+        postFee(FeeApiExamples.REQUEST)
+            .andExpect(status().isOk)
+            .andExpect(content().json(FeeApiExamples.RESPONSE, true))
     }
 
     @Test
