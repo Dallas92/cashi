@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 @ActiveProfiles("test")
 class RestateEndpointTest {
     @Test
-    fun `given the app is running when restate asks for the manifest then the ping service and fee workflow are listed`() {
+    fun `given the app is running when restate asks for the manifest then both services are listed`() {
         val request =
             HttpRequest
                 .newBuilder(URI.create("http://localhost:19080/discover"))
