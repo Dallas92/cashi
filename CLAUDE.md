@@ -1,6 +1,6 @@
 # Project context
 
-Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates, charges and records transaction fees through a Restate workflow. Full requirements are in [README.md](README.md). Planned features are documented as user stories in [docs/](docs/README.md); keep them up to date when a feature changes.
+Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates, charges and records transaction fees through a Restate workflow. Full requirements are in [docs/challenge-requirements.md](docs/challenge-requirements.md). Planned features are documented as user stories in [docs/](docs/README.md); keep them up to date when a feature changes.
 
 ## Stack
 

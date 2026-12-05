@@ -1,71 +1,65 @@
-# Cashi Technology Challenge
+# Fee Workflow Service
 
-**Backend Kotlin & Restate Implementation**
+A REST API that calculates, charges and records the fee for a transaction, built with Kotlin and Spring Boot. The fee workflow runs on [Restate](https://restate.dev/).
 
-## 1. Purpose of the Challenge
+Challenge requirements: [docs/challenge-requirements.md](docs/challenge-requirements.md)
 
-The purpose of this coding challenge is:
+## Status
 
-- To see what kind of coder you are.
-- So you can see what kind of technology you'll be working on.
-- So we can work together to solve a tricky problem and see if our communication skills are compatible.
-- To see how you use AI.
+| Area | State |
+|------|-------|
+| Fee calculation (Mobile Top Up, 0.15%) | Done |
+| Database and Liquibase migrations | Schema only, no tables yet |
+| REST endpoint `POST /transaction/fee` | Planned |
+| Restate workflow | Planned |
 
-**Submission & Next Steps:** When you've completed your solution, send us your GitHub repository and we'll schedule a call for you to present your solution to us and give both parties the opportunity to ask questions.
+The planned features, with user stories and acceptance criteria, are in [docs/](docs/README.md).
 
-## 2. Challenge Overview
+## Tech stack
 
-Your challenge is to build a RESTful API for a fees workflow that uses Kotlin services to calculate, charge, and record the fees for a transaction submitted to the public API endpoint. The workflow will be implemented using Restate.
+- Kotlin 2.4, Java 21, Spring Boot 4, Maven (wrapper included)
+- PostgreSQL 17 (Docker), Liquibase, Spring Data JPA
+- Restate (workflow engine, not added yet)
+- ktlint for code style
 
-Your workflow should persist the result of the fee calculations and charges. If you have time, introduce other transaction types and implement fees for them.
+## Getting started
 
-## 3. Test Case & API Specification
+Requirements: Java 21 and Docker Desktop.
 
-Your test case should create a transaction and submit it to the fees endpoint:
+Start the database (database `cashi`, schema `feew`, user `user`, password `password`; data is kept in memory and wiped when the container stops):
 
-```
-POST /transaction/fee
-```
-
-### Sample Request Payload
-
-```json
-{
-  "transaction_id": "txn_001",
-  "amount": 1000,
-  "asset": "USD",
-  "asset_type": "FIAT",
-  "type": "Mobile Top Up"
-}
+```bash
+docker compose up -d
 ```
 
-### Expected Response Payload
+Run the application:
 
-```json
-{
-  "transaction_id": "txn_001",
-  "amount": 1000,
-  "asset": "USD",
-  "type": "Mobile Top Up",
-  "fee": 1.5,
-  "state": "SETTLED - PENDING FEE",
-  "rate": 0.0015,
-  "created_at": "2023-08-30 15:42:17.610059",
-  "description": "Standard fee rate of 0.15%"
-}
+```bash
+./mvnw spring-boot:run
 ```
 
-## 4. Solution Requirements
+Run the tests (the database must be running):
 
-- **Kotlin:** Use Kotlin for the implementation of services.
-- **Restate:** Use Restate for workflow creation and execution.
-- **Documentation:** Include a comprehensive Readme explaining architecture, setup, and execution.
-- **Testing:** Have unit tests included (bonus points for using BDDs that describe the test cases in the form of scenarios and features).
-- **Extensibility (Optional):** Introduce additional transaction types and implement appropriate fees for them if time permits.
+```bash
+./mvnw test
+```
 
-Questions? Please reach out to hoos@alsoug.com
+Stop the database:
 
----
+```bash
+docker compose down
+```
+
+## Project structure
+
+Base package `com.cashi.feew`:
+
+- `model`: data classes and enums
+- `service`: business logic
+- `fee`: fee rules, one per transaction type
+- `exception`: custom exceptions
+
+Database migrations are Liquibase formatted SQL files in `src/main/resources/db/changelog/changes/`.
 
 ## Development
 
@@ -82,7 +76,3 @@ git config core.hooksPath .githooks
 ```
 
 The hook in `.githooks/pre-commit` formats the staged Kotlin files and adds them back to the commit.
-
----
-
-<!-- The sections below (architecture, setup, execution) will be filled in as the application is built. -->
