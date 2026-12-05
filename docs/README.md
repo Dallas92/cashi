@@ -20,7 +20,8 @@ The original challenge text is in [challenge-requirements.md](challenge-requirem
 
 - The "charge" step is simulated. There is no real payment system in the challenge.
 - Mobile Top Up is the only transaction type with a fee defined in the challenge: 0.15%.
-- Only the state `SETTLED - PENDING FEE` appears in the challenge. Any later states are our own choice and will be documented in feature 05.
+- Only the state `SETTLED - PENDING FEE` appears in the challenge. The workflow uses only that state.
+- Bill Payment (0.25%) and International Transfer (1.5%) are our own proposal.
 
 ## Story format
 
