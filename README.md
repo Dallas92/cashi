@@ -181,6 +181,15 @@ Every log line written while handling a request carries the trace ID and span ID
 - **The trace ID is not passed to Restate.** The workflow's own log lines (such as the charge) show a different trace ID than the request.
 - **Database data is temporary.** PostgreSQL runs with in-memory storage, so every `docker compose up` starts empty.
 
+## How AI was used
+
+The service was built with Claude Code, working feature by feature:
+
+- Each feature started as a business user story in [docs/features/](docs/README.md), then became one `feature/<name>` branch and one pull request with its own tests.
+- [CLAUDE.md](CLAUDE.md) holds the rules the assistant follows: code layout, naming, configuration conventions, how to run and test, and the Git workflow (feature branches only, squash merges, merged only on request).
+- The decisions were made by me, not the assistant: the API contract and error codes, the amount limit, a 409 for a reused `transaction_id` with different details, placeholders for every credential, and the extra transaction types and their rates.
+- The assistant's output was checked by the tests (unit, controller, database and Cucumber scenarios), by ktlint, and by running the service against the real PostgreSQL and Restate from Docker Compose.
+
 ## Project structure
 
 Base package `com.cashi.feew`:
