@@ -9,7 +9,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-@SpringBootTest(properties = ["springdoc.api-docs.enabled=false", "springdoc.swagger-ui.enabled=false"])
+@SpringBootTest(properties = ["SWAGGER_ENABLED=false"])
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class SwaggerToggleTest {
