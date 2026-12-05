@@ -67,7 +67,9 @@ Questions? Please reach out to hoos@alsoug.com
 
 ---
 
-## Code style
+## Development
+
+### Code style
 
 Kotlin code is checked and formatted with [ktlint](https://pinterest.github.io/ktlint/), configured in `.editorconfig`.
 
