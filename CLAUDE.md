@@ -13,6 +13,8 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - Start the database: `docker compose up -d` (stop with `docker compose down`)
 - Run the app: `./mvnw spring-boot:run`
 - Tests: `./mvnw test` (the database must be running)
+- Format code: `./mvnw ktlint:format`; check: `./mvnw ktlint:check` (ktlint, rules in `.editorconfig`)
+- A pre-commit hook in `.githooks/` formats staged Kotlin files; enable it with `git config core.hooksPath .githooks`
 - The Docker CLI is not on `PATH` in the agent shell; use `/Applications/Docker.app/Contents/Resources/bin/docker`
 
 ## Database
