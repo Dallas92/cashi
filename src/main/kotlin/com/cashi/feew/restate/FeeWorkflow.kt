@@ -23,6 +23,16 @@ class FeeWorkflow(
     suspend fun run(request: FeeWorkflowRequest): FeeWorkflowResult {
         val transaction = request.toFeeTransaction()
 
+        val existing =
+            runBlock("find-existing") {
+                ExistingFee(
+                    transactionService.find(request.transactionId)?.let {
+                        FeeWorkflowResult.of(it, chargeService.referenceFor(request.transactionId))
+                    },
+                )
+            }
+        existing.result?.let { return it }
+
         val calculation =
             runBlock("calculate") {
                 try {
@@ -40,17 +50,14 @@ class FeeWorkflow(
 
         val chargeReference = runBlock("charge") { chargeService.charge(request.transactionId, calculation.fee) }
 
-        val recorded =
-            runBlock("record") {
-                val entity =
-                    transactionService.record(
-                        transaction,
-                        calculation.toFeeCalculation(),
-                        TransactionState.SETTLED_PENDING_FEE,
-                    )
-                FeeCalculationSnapshot(entity.fee, entity.rate, entity.description, entity.createdAt)
-            }
-
-        return FeeWorkflowResult(request, recorded, chargeReference, TransactionState.SETTLED_PENDING_FEE)
+        return runBlock("record") {
+            val entity =
+                transactionService.record(
+                    transaction,
+                    calculation.toFeeCalculation(),
+                    TransactionState.SETTLED_PENDING_FEE,
+                )
+            FeeWorkflowResult.of(entity, chargeReference)
+        }
     }
 }

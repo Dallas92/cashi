@@ -11,12 +11,10 @@ import com.cashi.feew.model.FeeTransaction
 import com.cashi.feew.model.TransactionType
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
-import java.time.Clock
 
 @Service
 class FeeCalculatorService(
     rules: List<FeeRule>,
-    private val clock: Clock,
 ) {
     private val rulesByType: Map<TransactionType, FeeRule> = rules.associateBy { it.type }
 
@@ -35,6 +33,6 @@ class FeeCalculatorService(
     fun calculate(transaction: FeeTransaction): FeeCalculation {
         validate(transaction)
         val result = rulesByType.getValue(transaction.type).calculate(transaction)
-        return FeeCalculation(result.fee, result.rate, result.description, clock.instant())
+        return FeeCalculation(result.fee, result.rate, result.description)
     }
 }

@@ -20,7 +20,8 @@ As a **finance operator**, I want fee processing to run as a durable workflow th
 - The charge step is simulated (see the assumptions in the docs index).
 - The workflow key is the `transaction_id`.
 - The only state is `SETTLED - PENDING FEE`, the one the challenge shows; the workflow returns it after the fee is recorded.
-- Steps, each a Restate `runBlock` recorded in the journal: `calculate` (validation errors become terminal 400 errors, so nothing is charged and Restate does not retry), `charge` (simulated, returns `charge_<transaction_id>`), `record` (stores the row; recording an existing `transaction_id` keeps the first row).
+- Steps, each a Restate `runBlock` recorded in the journal: `find-existing` (return the stored result if the transaction was already recorded), `calculate` (validation errors become terminal 400 errors, so nothing is charged and Restate does not retry), `charge` (simulated, returns `charge_<transaction_id>`), `record` (stores the row; recording an existing `transaction_id` keeps the first row).
 - Calling `run` again for a key that already ran returns 409 from Restate. Callers get the stored result with `attach` (`/restate/workflow/FeeWorkflow/<key>/attach`). Feature 06 does this.
-- Restate keeps a finished workflow for 24 hours by default; after that the same `transaction_id` would run again and charge again, although `record` still keeps the first row.
+- Restate keeps a finished workflow for only 24 hours by default. So the first step, `find-existing`, looks the `transaction_id` up in the database and returns the stored result when a row exists; the fee is never charged again, even after Restate has forgotten the workflow.
+- `created_at` is set when the row is recorded (current UTC time from the injected clock), not when the fee is calculated.
 - Workflow input and output are `@Serializable` classes in the `restate` package; `BigDecimal` and `Instant` travel as strings.
