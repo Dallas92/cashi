@@ -1,8 +1,19 @@
-# 03 Persistence: plan
+# 03 Persistence
 
-How the story in [spec.md](spec.md) is built. The spec says what and why; this says how.
+**Branch:** `feature/persistence`
 
-## Design
+## User story
+
+As a **finance operator**, I want the result of every fee calculation and charge to be stored, so that I can audit what was charged and when.
+
+## Acceptance criteria
+
+- Given a completed fee calculation, when it is saved, then the transaction id, amount, asset, asset type, type, fee, rate, state, description and creation time are stored in the `feew` schema.
+- Given a transaction id that already exists, when it is saved again, then no duplicate row is created and the stored row is returned unchanged.
+- Given the application starts on an empty database, when Liquibase runs, then the table is created automatically.
+- Given a stored transaction, when it is read back, then the values equal what was saved, including decimal precision.
+
+## Notes
 
 - Table `feew.fee_transactions`, created by migration `002-create-fee-transactions-table.sql`. `transaction_id` is the primary key.
 - `amount` and `fee` are `NUMERIC(19,2)`, `rate` is `NUMERIC(10,6)`, `created_at` is `TIMESTAMP WITH TIME ZONE`. No floating point.

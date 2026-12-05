@@ -47,3 +47,10 @@ Errors have this shape:
 | 500 | `WORKFLOW_FAILED` | The fee workflow failed (feature 04) |
 | 503 | `WORKFLOW_UNAVAILABLE` | Restate cannot be reached or did not answer within the timeout (feature 04) |
 | 422 | `UNSUPPORTED_TRANSACTION_TYPE` | Defensive only: a known `type` has no fee rule configured. Not reachable through the API while every type has a rule |
+
+## Notes
+
+- The endpoint needs basic authentication (user and password from `application.yaml` placeholders, see the README). Every response carries the request's trace ID in the `X-Trace-Id` header.
+- Code lives in `controller` (`FeeApi` holds the endpoint mapping and all Swagger annotations, `FeeController` implements it, plus `GlobalExceptionHandler`), `dto` (request, response and error classes) and `config` (`ClockConfig`, `SecurityConfig`, `OpenApiConfig`).
+- Since feature 04 the endpoint validates the request with `FeeCalculatorService.validate` and then runs the fee workflow; the result is stored and returned.
+- The controller tests are `@WebMvcTest` tests with a fake workflow, so they need neither the database nor Restate; the BDD scenarios cover the same behaviour in readable form.

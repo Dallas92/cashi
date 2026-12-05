@@ -59,7 +59,7 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 
 ## Spec first
 
-- Change the story (`spec.md` in its `docs/features/<nn>-<name>/` folder) before the code, and describe the design in `plan.md`: a new or changed behaviour starts as a new or changed acceptance criterion
+- Change the story in `docs/features/` before the code: a new or changed behaviour starts as a new or changed acceptance criterion
 - Every acceptance criterion needs an automated test: a Cucumber scenario for behaviour seen through the API, a unit or `@DataJpaTest` test for the rest; a criterion that only a real Restate can check (a crash and resume, a retry of the charge) is checked by hand against Docker Compose and named as such in the PR
 
 ## Conventions
