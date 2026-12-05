@@ -20,6 +20,7 @@ The planned features, with user stories and acceptance criteria, are in [docs/](
 - Kotlin 2.4, Java 21, Spring Boot 4, Maven (wrapper included)
 - PostgreSQL 17 (Docker), Liquibase, Spring Data JPA
 - Restate (workflow engine, not added yet)
+- springdoc-openapi (Swagger UI) for API documentation
 - ktlint for code style
 
 ## Getting started
@@ -49,6 +50,10 @@ Stop the database:
 ```bash
 docker compose down
 ```
+
+## API documentation
+
+With the application running, Swagger UI is at http://localhost:8080/swagger-ui.html and the OpenAPI spec at http://localhost:8080/v3/api-docs.
 
 ## Project structure
 
