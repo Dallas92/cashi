@@ -1,0 +1,37 @@
+# Project context
+
+Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates, charges and records transaction fees through a Restate workflow. Full requirements are in [README.md](README.md).
+
+## Stack
+
+- Kotlin, Spring Boot 4, Java 21, Maven (use the wrapper: `./mvnw`)
+- Postgres via Docker Compose, Liquibase migrations, Spring Data JPA
+- Restate for workflow execution (not added yet)
+
+## Run and test
+
+- Start the database: `docker compose up -d` (stop with `docker compose down`)
+- Run the app: `./mvnw spring-boot:run`
+- Tests: `./mvnw test` (the database must be running)
+- The Docker CLI is not on `PATH` in the agent shell; use `/Applications/Docker.app/Contents/Resources/bin/docker`
+
+## Database
+
+- Compose service and container: `db` (Postgres 17), database `cashi`, schema `feew`
+- Default credentials: user `user`, password `password`
+- Data lives in tmpfs, so it is wiped whenever the container stops
+- Hibernate does not manage the schema (`ddl-auto: validate`); Liquibase does
+
+## Migrations
+
+- Liquibase formatted SQL in `src/main/resources/db/changelog/changes/`
+- Name files `00N-description.sql` and list them in `db/changelog/db.changelog-master.yaml`
+- Each file starts with `--liquibase formatted sql`, then `--changeset daulet.bulegenov:00N-description`
+- No rollback lines
+- Don't create tables before they are needed
+
+## Conventions
+
+- No unnecessary comments in code or config (the explanatory comments in `pom.xml` are intentional)
+- Commit only when asked
+- Branch names: `feature/<feature-name>` (for example `feature/fee-calculation`); never work directly on `main`

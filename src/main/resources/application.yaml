@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: feew
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cashi}
+    username: ${DB_USERNAME:user}
+    password: ${DB_PASSWORD:password}
+
+  jpa:
+    properties:
+      hibernate:
+        default_schema: feew
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
