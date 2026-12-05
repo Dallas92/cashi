@@ -1,0 +1,103 @@
+# Requests the API rejects with 400. Nothing is charged or stored.
+# The user and password are the defaults of API_USERNAME and API_PASSWORD.
+
+@host = http://localhost:8080
+@user = fee-client
+@password = fee-secret
+
+### Above the maximum: 400 VALIDATION_ERROR on amount
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_007",
+  "amount": 1000000000.01,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### Zero amount: 400 VALIDATION_ERROR on amount
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_008",
+  "amount": 0,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### Too many decimals: 400 VALIDATION_ERROR on amount
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_009",
+  "amount": 10.005,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### The asset does not match its type: 400 VALIDATION_ERROR on asset_type
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_010",
+  "amount": 1000,
+  "asset": "BTC",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### A missing transaction_id: 400 VALIDATION_ERROR on transaction_id
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "amount": 1000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### An unknown transaction type: 400 MALFORMED_REQUEST
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_011",
+  "amount": 1000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Gift Card"
+}
+
+### A value written with the wrong case: 400 MALFORMED_REQUEST (matching is exact)
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_012",
+  "amount": 1000,
+  "asset": "usd",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### A body that is not JSON: 400 MALFORMED_REQUEST
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+this is not json

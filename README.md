@@ -150,6 +150,10 @@ curl -X POST localhost:8081/FeeWorkflow/txn_001/run -H 'content-type: applicatio
 curl localhost:8081/restate/workflow/FeeWorkflow/txn_001/attach
 ```
 
+## Sample requests
+
+[src/test/resources/requests/](src/test/resources/requests) has ready-made requests in three files: `happy-path.http` (the challenge sample, a repeat, each transaction type, rounding, health and OpenAPI), `validation-errors.http` (400 cases) and `other-errors.http` (409 conflict, missing credentials, an unavailable Restate). Open them in IntelliJ IDEA (or any editor with an HTTP client) and run the requests in order.
+
 ## Authentication
 
 `POST /transaction/fee` needs basic authentication, because other services call it. **Every request must include the credentials** in the standard `Authorization: Basic <base64(user:password)>` header (`curl -u user:password` sets it for you); they are not part of the JSON body. The credentials the service accepts are placeholders in `application.yaml` with the defaults `fee-client` / `fee-secret`; set `API_USERNAME` and `API_PASSWORD` to change them. Without the header, or with wrong credentials, the API answers 401 with the error code `UNAUTHORIZED`.

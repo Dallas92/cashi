@@ -1,0 +1,104 @@
+# Requests that succeed. Start the stack first (docker compose up -d, ./mvnw spring-boot:run) and run them in order.
+# A transaction_id is processed once, so to run a file again restart the database (docker compose down, then up).
+# The user and password are the defaults of API_USERNAME and API_PASSWORD.
+
+@host = http://localhost:8080
+@user = fee-client
+@password = fee-secret
+
+### The sample request from the challenge: 200, fee 1.50, rate 0.0015, "Standard fee rate of 0.15%"
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_001",
+  "amount": 1000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### The same request again: 200, identical response, charged once
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_001",
+  "amount": 1000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### The same transaction_id with the same amount written differently: 200, the stored result
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_001",
+  "amount": 1000.00,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### Bill Payment: 200, rate 0.0025, "Standard fee rate of 0.25%"
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_002",
+  "amount": 1000,
+  "asset": "EUR",
+  "asset_type": "FIAT",
+  "type": "Bill Payment"
+}
+
+### International Transfer: 200, rate 0.015, "Premium fee rate of 1.5%"
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_003",
+  "amount": 1000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "International Transfer"
+}
+
+### A crypto asset: 200, fee 3.75
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_004",
+  "amount": 2500.50,
+  "asset": "ETH",
+  "asset_type": "CRYPTO",
+  "type": "Mobile Top Up"
+}
+
+### Rounding half up to two decimals: 200, 33.33 gives a fee of 0.05
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_005",
+  "amount": 33.33,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### Health check, no credentials needed: 200
+GET {{host}}/actuator/health
+
+### The Swagger UI and the OpenAPI spec are open: 200
+GET {{host}}/v3/api-docs

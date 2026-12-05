@@ -1,0 +1,58 @@
+# Conflict, missing credentials and an unavailable Restate.
+# Run happy-path.http first: the 409 request reuses demo_001 from it.
+# The user and password are the defaults of API_USERNAME and API_PASSWORD.
+
+@host = http://localhost:8080
+@user = fee-client
+@password = fee-secret
+
+### The same transaction_id with a different amount: 409 TRANSACTION_CONFLICT, nothing charged
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_001",
+  "amount": 2000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### No credentials: 401 UNAUTHORIZED
+POST {{host}}/transaction/fee
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_013",
+  "amount": 1000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### The wrong password: 401 UNAUTHORIZED
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} wrong-password
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_014",
+  "amount": 1000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
+
+### Restate stopped (docker compose stop restate): 503 WORKFLOW_UNAVAILABLE, not a hang
+POST {{host}}/transaction/fee
+Authorization: Basic {{user}} {{password}}
+Content-Type: application/json
+
+{
+  "transaction_id": "demo_015",
+  "amount": 1000,
+  "asset": "USD",
+  "asset_type": "FIAT",
+  "type": "Mobile Top Up"
+}
