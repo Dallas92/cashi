@@ -1,0 +1,141 @@
+# Architecture
+
+How the system is put together, what it is built from, and which parts exist today. Parts marked **planned** are not built yet; their details follow the feature docs in [docs/](README.md).
+
+## Components
+
+```mermaid
+flowchart LR
+    client([API client / Swagger UI])
+
+    subgraph app[Spring Boot application]
+        direction TB
+        api[FeeController<br/>implements FeeApi]
+        calc[FeeCalculatorService<br/>+ FeeRule per transaction type]
+        rec[FeeTransactionService]
+        wf[Fee workflow<br/>planned]
+    end
+
+    restate[(Restate server<br/>planned)]
+    db[(PostgreSQL<br/>schema feew)]
+
+    client -->|POST /transaction/fee| api
+    api -->|today: calculate directly| calc
+    api -.->|planned: start workflow| restate
+    restate -.->|durable steps| wf
+    wf -.-> calc
+    wf -.-> rec
+    rec --> db
+```
+
+| Component | Role | State |
+|-----------|------|-------|
+| `FeeApi` / `FeeController` | REST endpoint `POST /transaction/fee`, request validation, Swagger documentation | Built |
+| `GlobalExceptionHandler` | Turns validation errors and malformed requests into 400 responses | Built |
+| `FeeCalculatorService` | Validates the transaction, picks the `FeeRule` for its type, returns the fee, rate, description and `created_at` from the clock | Built |
+| `FeeRule` implementations | One rule per transaction type; `MobileTopUpFeeRule` charges 0.15% | Built |
+| `FeeTransactionService` | Stores a calculation, or returns the existing row for the same `transaction_id` | Built, not called by the endpoint yet |
+| PostgreSQL + Liquibase | Stores results in the `feew` schema; the schema is created by migrations | Built |
+| Restate server | Runs durable workflows (retries, no lost or duplicated steps) | Planned (feature 04) |
+| Fee workflow | Calculate, charge (simulated), record, keyed by `transaction_id` | Planned (feature 05) |
+
+## What happens today
+
+The endpoint calculates the fee and returns it. Nothing is stored, and there is no workflow yet.
+
+```mermaid
+sequenceDiagram
+    actor C as Client
+    participant A as FeeController
+    participant S as FeeCalculatorService
+    C->>A: POST /transaction/fee
+    A->>A: validate request (400 on error)
+    A->>S: calculate(transaction)
+    S->>S: check amount, decimals, asset type
+    S->>S: apply the FeeRule for the type
+    S-->>A: fee, rate, description, created_at
+    A-->>C: 200 with the fee and state SETTLED - PENDING FEE
+```
+
+## Target flow (planned)
+
+The endpoint hands the transaction to a Restate workflow. Each step is durable, so a crash or a retry does not charge twice.
+
+```mermaid
+sequenceDiagram
+    actor C as Client
+    participant A as FeeController
+    participant R as Restate
+    participant W as Fee workflow
+    participant S as FeeCalculatorService
+    participant T as FeeTransactionService
+    participant D as PostgreSQL
+    C->>A: POST /transaction/fee
+    A->>R: start workflow (key = transaction_id)
+    R->>W: run
+    W->>S: step 1: calculate fee
+    W->>W: step 2: charge fee (simulated)
+    W->>T: step 3: record result
+    T->>D: insert, or return the existing row
+    W-->>R: result
+    R-->>A: result
+    A-->>C: 200 with the fee and state
+```
+
+Submitting the same `transaction_id` again returns the stored result instead of charging again.
+
+## Data model
+
+```mermaid
+erDiagram
+    FEE_TRANSACTIONS {
+        varchar transaction_id PK
+        numeric amount
+        varchar asset
+        varchar asset_type
+        varchar type
+        numeric fee
+        numeric rate
+        varchar state
+        varchar description
+        timestamptz created_at
+    }
+```
+
+Amounts and fees are `NUMERIC` with 2 decimals, and the enums are stored by name. The table is `feew.fee_transactions`.
+
+## Code layout
+
+```mermaid
+flowchart TB
+    controller[controller<br/>FeeApi, FeeController, GlobalExceptionHandler]
+    dto[dto<br/>FeeRequest, FeeResponse, ErrorResponse]
+    service[service<br/>FeeCalculatorService, FeeTransactionService]
+    fee[fee<br/>FeeRule, PercentageFeeRule, MobileTopUpFeeRule]
+    model[model<br/>Asset, AssetType, TransactionType, TransactionState, FeeTransaction, FeeCalculation]
+    repository[repository<br/>FeeTransactionRepository]
+    entity[entity<br/>FeeTransactionEntity]
+    exception[exception]
+
+    controller --> dto
+    controller --> service
+    service --> fee
+    service --> repository
+    repository --> entity
+    dto --> model
+    service --> model
+    fee --> model
+    service --> exception
+```
+
+## Technology
+
+| Area | Choice |
+|------|--------|
+| Language and framework | Kotlin, Spring Boot 4, Java 21 |
+| Build | Maven (wrapper) |
+| Database | PostgreSQL 17 in Docker Compose; Liquibase migrations; Spring Data JPA |
+| Workflow engine | Restate (planned) |
+| API documentation | springdoc-openapi (Swagger UI at `/swagger-ui.html`) |
+| Tests | JUnit 5, `@WebMvcTest`, `@DataJpaTest` on in-memory H2 |
+| Code style | ktlint with a pre-commit hook |

@@ -23,6 +23,10 @@ The planned features, with user stories and acceptance criteria, are in [docs/](
 - springdoc-openapi (Swagger UI) for API documentation
 - ktlint for code style
 
+## Architecture
+
+Component, flow and data model diagrams are in [docs/architecture.md](docs/architecture.md).
+
 ## Getting started
 
 Requirements: Java 21 and Docker Desktop.
