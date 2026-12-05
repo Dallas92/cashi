@@ -4,6 +4,8 @@ import com.cashi.feew.exception.AssetTypeMismatchException
 import com.cashi.feew.exception.InvalidAmountException
 import com.cashi.feew.exception.InvalidAmountPrecisionException
 import com.cashi.feew.exception.UnsupportedTransactionTypeException
+import com.cashi.feew.fee.BillPaymentFeeRule
+import com.cashi.feew.fee.InternationalTransferFeeRule
 import com.cashi.feew.fee.MobileTopUpFeeRule
 import com.cashi.feew.model.Asset
 import com.cashi.feew.model.AssetType
@@ -22,7 +24,11 @@ import kotlin.test.assertEquals
 
 class FeeCalculatorServiceTest {
     private val fixedClock = Clock.fixed(Instant.parse("2023-08-30T15:42:17.610059Z"), ZoneOffset.UTC)
-    private val calculator = FeeCalculatorService(listOf(MobileTopUpFeeRule()), fixedClock)
+    private val calculator =
+        FeeCalculatorService(
+            listOf(MobileTopUpFeeRule(), BillPaymentFeeRule(), InternationalTransferFeeRule()),
+            fixedClock,
+        )
 
     private fun transaction(
         amount: String,
@@ -108,6 +114,28 @@ class FeeCalculatorServiceTest {
         assertThrows<AssetTypeMismatchException> {
             calculator.calculate(transaction("1000", asset, assetType, TransactionType.MOBILE_TOP_UP))
         }
+    }
+
+    @ParameterizedTest(name = "{0} of {1} {2} gives a fee of {3} at rate {4}: {5}")
+    @CsvSource(
+        "BILL_PAYMENT, USD, 1000, 2.50, 0.0025, Standard fee rate of 0.25%",
+        "BILL_PAYMENT, EUR, 33.33, 0.08, 0.0025, Standard fee rate of 0.25%",
+        "INTERNATIONAL_TRANSFER, USD, 1000, 15.00, 0.015, Premium fee rate of 1.5%",
+        "INTERNATIONAL_TRANSFER, EUR, 250.50, 3.76, 0.015, Premium fee rate of 1.5%",
+    )
+    fun `given a bill payment or an international transfer when the fee is calculated then its own rate is used`(
+        type: TransactionType,
+        asset: Asset,
+        amount: String,
+        expectedFee: String,
+        expectedRate: String,
+        expectedDescription: String,
+    ) {
+        val result = calculator.calculate(transaction(amount, asset, AssetType.FIAT, type))
+
+        assertEquals(BigDecimal(expectedFee), result.fee)
+        assertEquals(BigDecimal(expectedRate), result.rate)
+        assertEquals(expectedDescription, result.description)
     }
 
     @Test

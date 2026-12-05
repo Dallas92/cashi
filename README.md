@@ -8,7 +8,7 @@ Challenge requirements: [docs/challenge-requirements.md](docs/challenge-requirem
 
 | Area | State |
 |------|-------|
-| Fee calculation (Mobile Top Up, 0.15%) | Done |
+| Fee calculation | Done: Mobile Top Up 0.15%, Bill Payment 0.25%, International Transfer 1.5% (the last two are our own proposal) |
 | Database and Liquibase migrations | Done: `feew.fee_transactions` table, entity, repository and service |
 | REST endpoint `POST /transaction/fee` | Done: validates the request, runs the fee workflow and returns its result; 503 if Restate is unavailable |
 | Restate setup | Done: Restate server in Docker Compose, the app serves a test `PingService` and registers itself. `FeeWorkflow` calculates, charges (simulated) and records a fee as durable steps |
