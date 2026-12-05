@@ -75,7 +75,7 @@ docker compose down
 
 ## Authentication
 
-`POST /transaction/fee` needs basic authentication, because other services call it. The credentials are placeholders in `application.yaml` (`spring.security.user.name` and `spring.security.user.password`) with the defaults `fee-client` / `fee-secret`; set the `API_USERNAME` and `API_PASSWORD` environment variables to change them. Without them, or with wrong ones, the API answers 401 with the error code `UNAUTHORIZED`:
+`POST /transaction/fee` needs basic authentication, because other services call it. **Every request must include the credentials** in the standard `Authorization: Basic <base64(user:password)>` header (`curl -u user:password` sets it for you); they are not part of the JSON body. The credentials the service accepts are placeholders in `application.yaml` (`spring.security.user.name` and `spring.security.user.password`) with the defaults `fee-client` / `fee-secret`; set the `API_USERNAME` and `API_PASSWORD` environment variables to change them. Without the header, or with wrong credentials, the API answers 401 with the error code `UNAUTHORIZED`. Example request with the default credentials:
 
 ```bash
 curl -u fee-client:fee-secret -X POST localhost:8080/transaction/fee -H 'content-type: application/json' \
@@ -90,7 +90,7 @@ Every log line written while handling a request carries the trace ID and span ID
 
 ## API documentation
 
-With the application running, Swagger UI is at http://localhost:8080/swagger-ui.html and the OpenAPI spec at http://localhost:8080/v3/api-docs.
+With the application running (requests sent from Swagger UI need the credentials too, see [Authentication](#authentication)), Swagger UI is at http://localhost:8080/swagger-ui.html and the OpenAPI spec at http://localhost:8080/v3/api-docs.
 
 Swagger is enabled by default. Set `SWAGGER_ENABLED=false` (for example in production) to turn it off; then `/swagger-ui.html` and `/v3/api-docs` return 404.
 
