@@ -25,7 +25,7 @@ As an **API client**, I want a clear `POST /transaction/fee` endpoint with a doc
 - `asset`, `asset_type`, `type` and `state` are enums with strict values, and matching is exact, including case:
   - `asset`: `USD`, `EUR` (FIAT) and `BTC`, `ETH`, `USDT` (CRYPTO).
   - `asset_type`: `FIAT` or `CRYPTO`, and it must match the asset's own type.
-  - `type`: `Mobile Top Up`, `Bill Payment`, `International Transfer` (the last two come from feature 08).
+  - `type`: `Mobile Top Up`, `Bill Payment`, `International Transfer` (the last two are described in feature 01).
   - `state`: `SETTLED - PENDING FEE` for now.
 
 Errors have this shape:
@@ -44,13 +44,13 @@ Errors have this shape:
 | 400 | `MALFORMED_REQUEST` | The body is missing, not JSON, or has an invalid enum value such as an unknown `asset`, `asset_type` or `type` |
 | 401 | `UNAUTHORIZED` | The basic authentication credentials are missing or wrong |
 | 409 | `TRANSACTION_CONFLICT` | The `transaction_id` was already processed with different details |
-| 500 | `WORKFLOW_FAILED` | The fee workflow failed (feature 06) |
-| 503 | `WORKFLOW_UNAVAILABLE` | Restate cannot be reached or did not answer within the timeout (feature 06) |
+| 500 | `WORKFLOW_FAILED` | The fee workflow failed (feature 05) |
+| 503 | `WORKFLOW_UNAVAILABLE` | Restate cannot be reached or did not answer within the timeout (feature 05) |
 | 422 | `UNSUPPORTED_TRANSACTION_TYPE` | Defensive only: a known `type` has no fee rule configured. Not reachable through the API while every type has a rule |
 
 ## Notes
 
 - The endpoint needs basic authentication (user and password from `application.yaml` placeholders, see the README). Every response carries the request's trace ID in the `X-Trace-Id` header.
 - Code lives in `controller` (`FeeApi` holds the endpoint mapping and all Swagger annotations, `FeeController` implements it, plus `GlobalExceptionHandler`), `dto` (request, response and error classes) and `config` (`ClockConfig`, `SecurityConfig`, `OpenApiConfig`).
-- Since feature 06 the endpoint validates the request with `FeeCalculatorService.validate` and then runs the fee workflow; the result is stored and returned.
-- The controller tests are `@WebMvcTest` tests with a fake workflow, so they need neither the database nor Restate; the BDD scenarios (feature 07) cover the same behaviour in readable form.
+- Since feature 05 the endpoint validates the request with `FeeCalculatorService.validate` and then runs the fee workflow; the result is stored and returned.
+- The controller tests are `@WebMvcTest` tests with a fake workflow, so they need neither the database nor Restate; the BDD scenarios (see [testing.md](../testing.md)) cover the same behaviour in readable form.
