@@ -150,6 +150,10 @@ curl -X POST localhost:8081/FeeWorkflow/txn_001/run -H 'content-type: applicatio
 curl localhost:8081/restate/workflow/FeeWorkflow/txn_001/attach
 ```
 
+## Sample requests
+
+[requests/transaction-fee.http](requests/transaction-fee.http) has ready-made requests for the cases of the API: the challenge sample, a repeat, a 409 conflict, each transaction type, rounding, validation errors, missing credentials and an unavailable Restate. Open it in IntelliJ IDEA (or any editor with an HTTP client) and run the requests in order.
+
 ## Authentication
 
 `POST /transaction/fee` needs basic authentication, because other services call it. **Every request must include the credentials** in the standard `Authorization: Basic <base64(user:password)>` header (`curl -u user:password` sets it for you); they are not part of the JSON body. The credentials the service accepts are placeholders in `application.yaml` with the defaults `fee-client` / `fee-secret`; set `API_USERNAME` and `API_PASSWORD` to change them. Without the header, or with wrong credentials, the API answers 401 with the error code `UNAUTHORIZED`.
