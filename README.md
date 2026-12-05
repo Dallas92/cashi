@@ -135,7 +135,7 @@ The application registers itself with Restate on startup (admin API on port 9070
 ./mvnw test
 ```
 
-No database or Restate is needed: tests use an in-memory H2 database in PostgreSQL mode, and the BDD scenarios use an in-process stand-in for the workflow. The suite has unit tests, controller tests (`@WebMvcTest`), database tests (`@DataJpaTest`) and Cucumber scenarios.
+No database or Restate is needed: tests use an in-memory H2 database in PostgreSQL mode, and the BDD scenarios use an in-process stand-in for the workflow. The suite has unit tests, controller tests (`@WebMvcTest`), database tests (`@DataJpaTest`) and Cucumber scenarios; [docs/testing.md](docs/testing.md) explains what each layer covers.
 
 The BDD scenarios are plain Given / When / Then files in `src/test/resources/features`: fee calculation, the sample request and response, request validation, authentication, idempotency and transaction types. They can be read without knowing Kotlin. The steps are in `src/test/kotlin/com/cashi/feew/bdd`.
 
@@ -157,16 +157,7 @@ Swagger UI, the OpenAPI spec and `/actuator/health` are open. Set `API_USERNAME`
 
 With the application running, Swagger UI is at http://localhost:8080/swagger-ui.html and the OpenAPI spec at http://localhost:8080/v3/api-docs. In Swagger UI, click **Authorize**, enter the user and password, and "Try it out" sends them with each request (the login is kept across page reloads). Set `SWAGGER_ENABLED=false` (for example in production) to turn Swagger off; then both paths return 404.
 
-Errors share one JSON shape, `{"error": "...", "message": "...", "details": [...]}`:
-
-| Status | `error` | When |
-|--------|---------|------|
-| 400 | `VALIDATION_ERROR` | A field is missing or invalid, the amount is not positive, has too many decimals or is above 1,000,000,000, or `asset_type` does not match `asset` (`details` names the field) |
-| 400 | `MALFORMED_REQUEST` | The body is not JSON, or has an unknown `asset`, `asset_type` or `type` |
-| 401 | `UNAUTHORIZED` | Credentials missing or wrong |
-| 409 | `TRANSACTION_CONFLICT` | The `transaction_id` was already processed with different details (amount, asset, asset type or type) |
-| 500 | `WORKFLOW_FAILED` | The workflow failed |
-| 503 | `WORKFLOW_UNAVAILABLE` | Restate cannot be reached or did not answer in time |
+Errors share one JSON shape, `{"error": "...", "message": "...", "details": [...]}`. A bad or malformed request is a 400 (`VALIDATION_ERROR` names the field, `MALFORMED_REQUEST` covers broken JSON and unknown values), missing or wrong credentials are a 401, a `transaction_id` reused with different details is a 409 `TRANSACTION_CONFLICT`, a failed workflow is a 500 and an unreachable or slow Restate is a 503. The full table of status codes and error codes is in [docs/features/02-api-contract.md](docs/features/02-api-contract.md).
 
 ## Logging and tracing
 
@@ -183,9 +174,13 @@ Every log line written while handling a request carries the trace ID and span ID
 - **UTC timestamps.** `created_at` is the time the fee is recorded, taken from an injected UTC clock (which makes it testable) and stored with the row. The record step is journaled by Restate, so a retry returns the same value.
 - **Restate SDK on Spring Boot 4.** The workflow uses the SDK's reflection style (no `ctx` parameter), `@Serializable` workflow classes with kotlinx.serialization, and Jackson 2 `databind`, which the SDK still needs next to Spring Boot 4's Jackson 3.
 - **Basic authentication with fixed credentials.** Enough for service-to-service calls. The values come from placeholders, but the defaults are public, so real use needs real values (and HTTPS), or a different mechanism.
-- **Tests use H2, and the BDD scenarios use a stand-in workflow.** The test suite runs anywhere without Docker. The cost is that Restate's durability (resume after a crash, retry of a failed charge) is not covered by an automated test; the real round trip was checked by hand against Docker Compose.
+- **Tests use H2, and the BDD scenarios use a stand-in workflow.** The test suite runs anywhere without Docker. The cost is that Restate's durability (resume after a crash, retry of a failed charge) is not covered by an automated test; the real round trip was checked by hand against Docker Compose. See [docs/testing.md](docs/testing.md).
 - **The trace ID is not passed to Restate.** The workflow's own log lines (such as the charge) show a different trace ID than the request.
 - **Database data is temporary.** PostgreSQL runs with in-memory storage, so every `docker compose up` starts empty.
+
+## Known limitations
+
+What the service does not do yet, and what to change before real use (trace ID not passed to the workflow, open Restate ports, shared login, no CI), is listed in [docs/limitations.md](docs/limitations.md).
 
 ## Project structure
 
