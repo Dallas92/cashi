@@ -15,3 +15,19 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  restate:
+    image: docker.restate.dev/restatedev/restate:1.8
+    container_name: restate
+    ports:
+      - "8081:8080"
+      - "9070:9070"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    tmpfs:
+      - /restate-data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9070/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

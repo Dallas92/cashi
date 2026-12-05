@@ -11,7 +11,7 @@ Challenge requirements: [docs/challenge-requirements.md](docs/challenge-requirem
 | Fee calculation (Mobile Top Up, 0.15%) | Done |
 | Database and Liquibase migrations | Done: `feew.fee_transactions` table, entity, repository and service. The endpoint does not store results yet |
 | REST endpoint `POST /transaction/fee` | Done: validation and error handling, calculates the fee without storing it |
-| Restate workflow | Planned |
+| Restate setup | Done: Restate server in Docker Compose, the app serves a test `PingService` and registers itself. The fee workflow is planned |
 
 The planned features, with user stories and acceptance criteria, are in [docs/](docs/README.md).
 
@@ -19,7 +19,7 @@ The planned features, with user stories and acceptance criteria, are in [docs/](
 
 - Kotlin 2.4, Java 21, Spring Boot 4, Maven (wrapper included)
 - PostgreSQL 17 (Docker), Liquibase, Spring Data JPA
-- Restate (workflow engine, not added yet)
+- Restate (workflow engine, server in Docker, Kotlin SDK)
 - springdoc-openapi (Swagger UI) for API documentation
 - ktlint for code style
 
@@ -31,7 +31,7 @@ Component, flow and data model diagrams are in [docs/architecture.md](docs/archi
 
 Requirements: Java 21 and Docker Desktop.
 
-Start the database (database `cashi`, schema `feew`, user `user`, password `password`; data is kept in memory and wiped when the container stops):
+Start the database and the Restate server (database `cashi`, schema `feew`, user `user`, password `password`; data is kept in memory and wiped when the containers stop):
 
 ```bash
 docker compose up -d
@@ -49,7 +49,15 @@ Run the tests (no database needed, they use an in-memory H2 database):
 ./mvnw test
 ```
 
-Stop the database:
+On startup the app registers itself with Restate (admin API on port 9070, the app's Restate endpoint on port 9080, reached by the container through `host.docker.internal`). To check it, call the test service through the Restate ingress (port 8081):
+
+```bash
+curl -X POST localhost:8081/PingService/ping
+```
+
+If Restate is not running the app still starts and logs a warning; set `restate.registration.enabled=false` to skip registration.
+
+Stop the containers:
 
 ```bash
 docker compose down

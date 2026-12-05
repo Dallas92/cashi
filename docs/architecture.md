@@ -16,7 +16,7 @@ flowchart LR
         wf[Fee workflow<br/>planned]
     end
 
-    restate[(Restate server<br/>planned)]
+    restate[(Restate server)]
     db[(PostgreSQL<br/>schema feew)]
 
     client -->|POST /transaction/fee| api
@@ -36,7 +36,7 @@ flowchart LR
 | `FeeRule` implementations | One rule per transaction type; `MobileTopUpFeeRule` charges 0.15% | Built |
 | `FeeTransactionService` | Stores a calculation, or returns the existing row for the same `transaction_id` | Built, not called by the endpoint yet |
 | PostgreSQL + Liquibase | Stores results in the `feew` schema; the schema is created by migrations | Built |
-| Restate server | Runs durable workflows (retries, no lost or duplicated steps) | Planned (feature 04) |
+| Restate server | Runs durable workflows (retries, no lost or duplicated steps); runs in Docker Compose and the app registers with it at startup | Built (setup only, workflow in feature 05) |
 | Fee workflow | Calculate, charge (simulated), record, keyed by `transaction_id` | Planned (feature 05) |
 
 ## What happens today
@@ -135,7 +135,7 @@ flowchart TB
 | Language and framework | Kotlin, Spring Boot 4, Java 21 |
 | Build | Maven (wrapper) |
 | Database | PostgreSQL 17 in Docker Compose; Liquibase migrations; Spring Data JPA |
-| Workflow engine | Restate (planned) |
+| Workflow engine | Restate 1.8 server in Docker Compose; Restate Kotlin SDK |
 | API documentation | springdoc-openapi (Swagger UI at `/swagger-ui.html`) |
 | Tests | JUnit 5, `@WebMvcTest`, `@DataJpaTest` on in-memory H2 |
 | Code style | ktlint with a pre-commit hook |

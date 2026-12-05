@@ -18,6 +18,7 @@
     <properties>
         <java.version>21</java.version>
         <kotlin.version>2.4.21</kotlin.version>
+        <restate.version>2.11.0</restate.version>
     </properties>
 
     <dependencies>
@@ -54,6 +55,21 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>3.2.1</version>
+        </dependency>
+
+        <!-- ===================== Restate ===================== -->
+
+        <!-- Restate Kotlin SDK with its Spring Boot integration: serves our Restate services over HTTP (port 9080) -->
+        <dependency>
+            <groupId>dev.restate</groupId>
+            <artifactId>sdk-spring-boot-kotlin-starter</artifactId>
+            <version>${restate.version}</version>
+        </dependency>
+
+        <!-- The Restate SDK still uses Jackson 2, which Spring Boot 4 no longer brings (it uses Jackson 3) -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
         </dependency>
 
         <!-- ===================== Database ===================== -->
