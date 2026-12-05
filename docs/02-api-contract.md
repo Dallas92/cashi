@@ -11,14 +11,14 @@ As an **API client**, I want a clear `POST /transaction/fee` endpoint with a doc
 - Given a valid request with `transaction_id`, `amount`, `asset`, `asset_type` and `type`, when it is posted, then the response is 200 and contains `transaction_id`, `amount`, `asset`, `asset_type`, `type`, `fee`, `state`, `rate`, `created_at` and `description`.
 - Given a request with a missing or blank field, when it is posted, then the response is 400 and names the invalid field.
 - Given a zero or negative `amount`, when it is posted, then the response is 400.
-- Given an `amount` with more decimals than the asset type allows (2 for FIAT, 8 for CRYPTO), when it is posted, then the response is 400.
+- Given an `amount` with more decimals than the asset type allows (2, for both FIAT and CRYPTO), when it is posted, then the response is 400.
 - Given an unknown `asset_type` or malformed JSON, when it is posted, then the response is 400.
 - Given an unsupported `type`, when it is posted, then the response is 422 with a clear message.
 - Field names use snake_case in JSON.
 
 ## Format
 
-- `amount` and `fee` keep the asset type's decimals: `1000.00` and `1.50` for FIAT, up to 8 decimals for CRYPTO. They are written in plain notation, never as `1E-8`.
+- `amount` and `fee` always have 2 decimals for both FIAT and CRYPTO, for example `1000.00` and `1.50`. They are written in plain notation, never as `1E-8`.
 - `created_at` is a UTC timestamp formatted like the challenge sample, for example `2023-08-30 15:42:17.610059`.
 - `state` is `SETTLED - PENDING FEE` for now.
 

@@ -47,10 +47,17 @@ class FeeCalculatorServiceTest {
     }
 
     @Test
-    fun `given a crypto asset when the fee is calculated then it keeps eight decimals`() {
-        val result = calculator.calculate(transaction("0.12345678", AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP))
+    fun `given a crypto asset when the fee is calculated then it is rounded to two decimals like fiat`() {
+        val result = calculator.calculate(transaction("1000.50", AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP))
 
-        assertEquals(BigDecimal("0.00018519"), result.fee)
+        assertEquals(BigDecimal("1.50"), result.fee)
+    }
+
+    @Test
+    fun `given a crypto amount with more than two decimals when the fee is calculated then it is rejected`() {
+        assertThrows<InvalidAmountPrecisionException> {
+            calculator.calculate(transaction("0.12345678", AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP))
+        }
     }
 
     @Test

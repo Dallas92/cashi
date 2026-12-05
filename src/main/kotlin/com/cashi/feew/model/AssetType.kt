@@ -6,7 +6,7 @@ enum class AssetType(
     val feeScale: Int,
 ) {
     FIAT(2),
-    CRYPTO(8),
+    CRYPTO(2),
     ;
 
     companion object {

@@ -68,15 +68,22 @@ class FeeControllerTest {
     }
 
     @Test
-    fun `given a crypto amount when posted then amount and fee keep eight decimals in plain notation`() {
+    fun `given a crypto amount when posted then amount and fee keep two decimals`() {
         val body =
-            postFee(request(amount = "0.00000001", assetType = "\"CRYPTO\"", asset = "\"BTC\""))
+            postFee(request(amount = "2500.50", assetType = "\"CRYPTO\"", asset = "\"BTC\""))
                 .andExpect(status().isOk)
                 .andReturn()
                 .response.contentAsString
 
-        assert(body.contains("\"amount\":0.00000001")) { body }
-        assert(body.contains("\"fee\":0.00000000")) { body }
+        assert(body.contains("\"amount\":2500.50")) { body }
+        assert(body.contains("\"fee\":3.75")) { body }
+    }
+
+    @Test
+    fun `given a crypto amount with more than two decimals when posted then 400 names the amount field`() {
+        postFee(request(amount = "0.00000001", assetType = "\"CRYPTO\"", asset = "\"BTC\""))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.details[0].field").value("amount"))
     }
 
     @Test
