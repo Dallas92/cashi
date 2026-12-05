@@ -1,0 +1,19 @@
+# 04 Restate setup
+
+**Branch:** `feature/restate-setup`
+
+## User story
+
+As a **developer**, I want a Restate server running locally and our Kotlin service registered with it, so that I can build durable workflows on top of it.
+
+## Acceptance criteria
+
+- Given Docker Desktop is running, when I run `docker compose up -d`, then both Postgres and the Restate server start.
+- Given the application is running, when I register it with Restate, then Restate lists the service and its handlers.
+- Given a simple test handler, when I call it through Restate, then I get a response.
+- Given the setup steps in the documentation, when a new developer follows them, then they reach the same working state.
+
+## Notes
+
+- Restate runs in Docker and the app runs on the host, so the container must reach the app (for example through `host.docker.internal`). This will be documented.
+- Adds the Restate Kotlin SDK to `pom.xml`, with comments like the other dependencies.
