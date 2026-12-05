@@ -10,7 +10,7 @@ Challenge requirements: [docs/challenge-requirements.md](docs/challenge-requirem
 |------|-------|
 | Fee calculation (Mobile Top Up, 0.15%) | Done |
 | Database and Liquibase migrations | Schema only, no tables yet |
-| REST endpoint `POST /api/v1/fee/calculate` | Done: validation and error handling, calculates the fee without storing it |
+| REST endpoint `POST /transaction/fee` | Done: validation and error handling, calculates the fee without storing it |
 | Restate workflow | Planned |
 
 The planned features, with user stories and acceptance criteria, are in [docs/](docs/README.md).

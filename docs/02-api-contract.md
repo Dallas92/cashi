@@ -4,7 +4,7 @@
 
 ## User story
 
-As an **API client**, I want a clear `POST /api/v1/fee/calculate` endpoint with a documented request and response, so that I can submit a transaction and understand the result and any errors.
+As an **API client**, I want a clear `POST /transaction/fee` endpoint with a documented request and response, so that I can submit a transaction and understand the result and any errors.
 
 ## Acceptance criteria
 

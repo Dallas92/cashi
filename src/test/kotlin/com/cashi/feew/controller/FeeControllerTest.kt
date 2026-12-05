@@ -30,7 +30,7 @@ class FeeControllerTest {
     private lateinit var mockMvc: MockMvc
 
     private fun postFee(body: String) =
-        mockMvc.perform(post("/api/v1/fee/calculate").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/transaction/fee").contentType(MediaType.APPLICATION_JSON).content(body))
 
     private fun request(
         transactionId: String = "\"txn_001\"",
