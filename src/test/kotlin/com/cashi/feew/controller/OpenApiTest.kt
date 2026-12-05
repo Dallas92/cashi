@@ -4,6 +4,8 @@ import com.cashi.feew.config.ClockConfig
 import com.cashi.feew.config.JsonAuthenticationEntryPoint
 import com.cashi.feew.config.OpenApiConfig
 import com.cashi.feew.config.SecurityConfig
+import com.cashi.feew.fee.BillPaymentFeeRule
+import com.cashi.feew.fee.InternationalTransferFeeRule
 import com.cashi.feew.fee.MobileTopUpFeeRule
 import com.cashi.feew.service.FeeCalculatorService
 import org.junit.jupiter.api.Test
@@ -32,6 +34,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
     ClockConfig::class,
     FeeCalculatorService::class,
     MobileTopUpFeeRule::class,
+    BillPaymentFeeRule::class,
+    InternationalTransferFeeRule::class,
     FakeFeeWorkflowConfig::class,
     SecurityConfig::class,
     JsonAuthenticationEntryPoint::class,

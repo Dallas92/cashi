@@ -6,4 +6,6 @@ enum class TransactionType(
     @get:JsonValue val displayName: String,
 ) {
     MOBILE_TOP_UP("Mobile Top Up"),
+    BILL_PAYMENT("Bill Payment"),
+    INTERNATIONAL_TRANSFER("International Transfer"),
 }

@@ -4,6 +4,8 @@ import com.cashi.feew.config.JsonAuthenticationEntryPoint
 import com.cashi.feew.config.SecurityConfig
 import com.cashi.feew.exception.FeeWorkflowFailedException
 import com.cashi.feew.exception.FeeWorkflowUnavailableException
+import com.cashi.feew.fee.BillPaymentFeeRule
+import com.cashi.feew.fee.InternationalTransferFeeRule
 import com.cashi.feew.fee.MobileTopUpFeeRule
 import com.cashi.feew.service.FakeFeeWorkflowService
 import com.cashi.feew.service.FeeCalculatorService
@@ -37,6 +39,8 @@ import kotlin.test.assertTrue
 @Import(
     FeeCalculatorService::class,
     MobileTopUpFeeRule::class,
+    BillPaymentFeeRule::class,
+    InternationalTransferFeeRule::class,
     FakeFeeWorkflowConfig::class,
     SecurityConfig::class,
     JsonAuthenticationEntryPoint::class,
@@ -171,6 +175,29 @@ class FeeControllerTest {
         assertTrue(body.contains("\"asset\":\"$asset\""), body)
         assertTrue(body.contains("\"amount\":$expectedAmount"), body)
         assertTrue(body.contains("\"fee\":$expectedFee"), body)
+    }
+
+    @ParameterizedTest(name = "{0} gives a fee of {1} at rate {2}")
+    @CsvSource(
+        "Bill Payment, 2.50, 0.0025, Standard fee rate of 0.25%",
+        "International Transfer, 15.00, 0.015, Premium fee rate of 1.5%",
+    )
+    fun `given a supported transaction type when posted then the fee uses that type's rate and description`(
+        type: String,
+        expectedFee: String,
+        expectedRate: String,
+        expectedDescription: String,
+    ) {
+        val body =
+            postFee(request(type = type))
+                .andExpect(status().isOk)
+                .andReturn()
+                .response.contentAsString
+
+        assertTrue(body.contains("\"type\":\"$type\""), body)
+        assertTrue(body.contains("\"fee\":$expectedFee"), body)
+        assertTrue(body.contains("\"rate\":$expectedRate"), body)
+        assertTrue(body.contains("\"description\":\"$expectedDescription\""), body)
     }
 
     @ParameterizedTest(name = "{0}")
