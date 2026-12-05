@@ -72,6 +72,12 @@
         </dependency>
 
         <!-- ===================== Test ===================== -->
+        <!-- In-memory H2 database in PostgreSQL mode, used by the tests so they need no running database -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator-test</artifactId>

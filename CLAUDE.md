@@ -12,7 +12,7 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 
 - Start the database: `docker compose up -d` (stop with `docker compose down`)
 - Run the app: `./mvnw spring-boot:run`
-- Tests: `./mvnw test` (the database must be running)
+- Tests: `./mvnw test` (no database needed: tests use in-memory H2 in PostgreSQL mode through the `test` profile)
 - Format code: `./mvnw ktlint:format`; check: `./mvnw ktlint:check` (ktlint, rules in `.editorconfig`)
 - A pre-commit hook in `.githooks/` formats staged Kotlin files; enable it with `git config core.hooksPath .githooks`
 - The Docker CLI is not on `PATH` in the agent shell; use `/Applications/Docker.app/Contents/Resources/bin/docker`
@@ -31,7 +31,8 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - Each file starts with `--liquibase formatted sql`, then `--changeset daulet.bulegenov:00N-description`
 - No rollback lines
 - Don't create tables before they are needed
-- Database tests use `@DataJpaTest` with `@AutoConfigureTestDatabase(replace = NONE)` against the compose Postgres, so they roll back and leave no rows; tests that really commit must clean up after themselves
+- Database tests use `@DataJpaTest` (or `@SpringBootTest`) with `@ActiveProfiles("test")` and `@AutoConfigureTestDatabase(replace = NONE)`, which points them at in-memory H2 (`src/test/resources/application-test.yaml`); they roll back, and tests that really commit must clean up after themselves
+- H2 is not Postgres: keep migrations in plain portable SQL, and run the app against the compose Postgres to check a new migration
 
 ## Code layout
 

@@ -39,7 +39,7 @@ Run the application:
 ./mvnw spring-boot:run
 ```
 
-Run the tests (the database must be running):
+Run the tests (no database needed, they use an in-memory H2 database):
 
 ```bash
 ./mvnw test

@@ -21,4 +21,4 @@ As a **finance operator**, I want the result of every fee calculation and charge
 - Code: `FeeTransactionEntity` in `entity`, `FeeTransactionRepository` in `repository`, and `FeeTransactionService.record(...)` in `service`.
 - `record` looks the id up first and returns the existing row if there is one. Two truly simultaneous inserts of the same id are stopped by the primary key; the workflow in feature 05 serializes calls per `transaction_id`, so that case does not occur there.
 - The endpoint does not store anything yet. Feature 06 connects it.
-- The tests use `@DataJpaTest` against the real Postgres from `docker compose up -d`. Each test is rolled back, so no test data is left behind. Liquibase changes (tables) do stay until the container stops.
+- The tests use `@DataJpaTest` against an in-memory H2 database in PostgreSQL mode (profile `test`, `src/test/resources/application-test.yaml`), so they need no running database. Each test is rolled back. H2 is not Postgres, so a new migration should also be tried against the compose Postgres by starting the app; migration 002 was.
