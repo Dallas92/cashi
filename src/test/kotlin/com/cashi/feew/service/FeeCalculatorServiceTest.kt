@@ -11,6 +11,9 @@ import com.cashi.feew.model.FeeTransaction
 import com.cashi.feew.model.TransactionType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
@@ -44,82 +47,67 @@ class FeeCalculatorServiceTest {
         assertEquals(Instant.parse("2023-08-30T15:42:17.610059Z"), result.createdAt)
     }
 
-    @Test
-    fun `given a fiat fee with more than two decimals when calculated then it is rounded half up to two decimals`() {
-        assertEquals(
-            BigDecimal("0.05"),
-            calculator.calculate(transaction("33.33", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP)).fee,
-        )
-        assertEquals(
-            BigDecimal("0.01"),
-            calculator.calculate(transaction("3.34", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP)).fee,
-        )
-        assertEquals(
-            BigDecimal("0.00"),
-            calculator.calculate(transaction("3.33", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP)).fee,
-        )
+    @ParameterizedTest(name = "{0} {1} amount {2} gives a fee of {3}")
+    @CsvSource(
+        "USD, FIAT, 1000, 1.50",
+        "EUR, FIAT, 1000, 1.50",
+        "USD, FIAT, 33.33, 0.05",
+        "USD, FIAT, 3.34, 0.01",
+        "USD, FIAT, 3.33, 0.00",
+        "USD, FIAT, 10.500, 0.02",
+        "BTC, CRYPTO, 1000.50, 1.50",
+        "ETH, CRYPTO, 2500.50, 3.75",
+        "USDT, CRYPTO, 100, 0.15",
+    )
+    fun `given an amount when the fee is calculated then it is rounded half up to two decimals`(
+        asset: Asset,
+        assetType: AssetType,
+        amount: String,
+        expectedFee: String,
+    ) {
+        val result = calculator.calculate(transaction(amount, asset, assetType, TransactionType.MOBILE_TOP_UP))
+
+        assertEquals(BigDecimal(expectedFee), result.fee)
     }
 
-    @Test
-    fun `given a crypto asset when the fee is calculated then it is rounded to two decimals like fiat`() {
-        val result =
-            calculator.calculate(
-                transaction("1000.50", Asset.BTC, AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP),
-            )
-
-        assertEquals(BigDecimal("1.50"), result.fee)
-    }
-
-    @Test
-    fun `given a crypto amount with more than two decimals when the fee is calculated then it is rejected`() {
-        assertThrows<InvalidAmountPrecisionException> {
-            calculator.calculate(transaction("0.12345678", Asset.BTC, AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP))
-        }
-    }
-
-    @Test
-    fun `given an amount of zero when the fee is calculated then it is rejected`() {
+    @ParameterizedTest(name = "amount {0} is rejected")
+    @ValueSource(strings = ["0", "-10"])
+    fun `given a zero or negative amount when the fee is calculated then it is rejected`(amount: String) {
         assertThrows<InvalidAmountException> {
-            calculator.calculate(transaction("0", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+            calculator.calculate(transaction(amount, Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
         }
     }
 
-    @Test
-    fun `given a negative amount when the fee is calculated then it is rejected`() {
-        assertThrows<InvalidAmountException> {
-            calculator.calculate(transaction("-10", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
-        }
-    }
-
-    @Test
-    fun `given a fiat amount with more than two decimals when the fee is calculated then it is rejected`() {
+    @ParameterizedTest(name = "{0} amount {2} is rejected")
+    @CsvSource(
+        "USD, FIAT, 10.005",
+        "BTC, CRYPTO, 0.12345678",
+    )
+    fun `given an amount with more than two decimals when the fee is calculated then it is rejected`(
+        asset: Asset,
+        assetType: AssetType,
+        amount: String,
+    ) {
         assertThrows<InvalidAmountPrecisionException> {
-            calculator.calculate(transaction("10.005", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+            calculator.calculate(transaction(amount, asset, assetType, TransactionType.MOBILE_TOP_UP))
         }
     }
 
-    @Test
-    fun `given trailing zeros beyond the allowed decimals when the fee is calculated then it is accepted`() {
-        val result =
-            calculator.calculate(
-                transaction("10.500", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP),
-            )
-
-        assertEquals(BigDecimal("0.02"), result.fee)
-    }
-
-    @Test
-    fun `given an asset whose type differs from the asset type when the fee is calculated then it is rejected`() {
+    @ParameterizedTest(name = "{0} with {1} is rejected")
+    @CsvSource(
+        "USD, CRYPTO",
+        "EUR, CRYPTO",
+        "BTC, FIAT",
+        "ETH, FIAT",
+        "USDT, FIAT",
+    )
+    fun `given an asset whose type differs from the asset type when the fee is calculated then it is rejected`(
+        asset: Asset,
+        assetType: AssetType,
+    ) {
         assertThrows<AssetTypeMismatchException> {
-            calculator.calculate(transaction("1000", Asset.BTC, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+            calculator.calculate(transaction("1000", asset, assetType, TransactionType.MOBILE_TOP_UP))
         }
-    }
-
-    @Test
-    fun `given a euro fiat transaction when the fee is calculated then the same rate applies`() {
-        val result = calculator.calculate(transaction("1000", Asset.EUR, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
-
-        assertEquals(BigDecimal("1.50"), result.fee)
     }
 
     @Test
