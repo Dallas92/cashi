@@ -10,7 +10,7 @@ Challenge requirements: [docs/challenge-requirements.md](docs/challenge-requirem
 |------|-------|
 | Fee calculation (Mobile Top Up, 0.15%) | Done |
 | Database and Liquibase migrations | Schema only, no tables yet |
-| REST endpoint `POST /transaction/fee` | Planned |
+| REST endpoint `POST /transaction/fee` | Done: validation and error handling, calculates the fee without storing it |
 | Restate workflow | Planned |
 
 The planned features, with user stories and acceptance criteria, are in [docs/](docs/README.md).
@@ -58,6 +58,7 @@ Base package `com.cashi.feew`:
 - `service`: business logic
 - `fee`: fee rules, one per transaction type
 - `exception`: custom exceptions
+- `controller`, `dto`, `config`: REST layer, payload classes and Spring configuration
 
 Database migrations are Liquibase formatted SQL files in `src/main/resources/db/changelog/changes/`.
 

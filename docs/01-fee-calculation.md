@@ -9,7 +9,7 @@ As a **finance operator**, I want the fee for a transaction to be calculated fro
 ## Acceptance criteria
 
 - Given a Mobile Top Up transaction of 1000 USD, when the fee is calculated, then the fee is 1.5, the rate is 0.0015 and the description is "Standard fee rate of 0.15%".
-- Given an amount whose fee has more decimals than the asset allows, when the fee is calculated, then it is rounded half up to 2 decimals for FIAT and 8 decimals for CRYPTO, with no floating-point error.
+- Given an amount whose fee has more decimals than the asset allows, when the fee is calculated, then it is rounded half up to 2 decimals for both FIAT and CRYPTO, with no floating-point error.
 - Given a transaction type with no fee rule, when the fee is calculated, then it is rejected with a clear "unsupported transaction type" error.
 - Given an amount of zero or less, when the fee is calculated, then it is rejected.
 

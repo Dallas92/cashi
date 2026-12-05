@@ -1,6 +1,7 @@
 package com.cashi.feew.service
 
 import com.cashi.feew.exception.InvalidAmountException
+import com.cashi.feew.exception.InvalidAmountPrecisionException
 import com.cashi.feew.exception.UnsupportedTransactionTypeException
 import com.cashi.feew.fee.MobileTopUpFeeRule
 import com.cashi.feew.model.AssetType
@@ -9,10 +10,14 @@ import com.cashi.feew.model.TransactionType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.math.BigDecimal
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.assertEquals
 
 class FeeCalculatorServiceTest {
-    private val calculator = FeeCalculatorService(listOf(MobileTopUpFeeRule()))
+    private val fixedClock = Clock.fixed(Instant.parse("2023-08-30T15:42:17.610059Z"), ZoneOffset.UTC)
+    private val calculator = FeeCalculatorService(listOf(MobileTopUpFeeRule()), fixedClock)
 
     private fun transaction(
         amount: String,
@@ -27,6 +32,13 @@ class FeeCalculatorServiceTest {
         assertEquals(BigDecimal("1.50"), result.fee)
         assertEquals(BigDecimal("0.0015"), result.rate)
         assertEquals("Standard fee rate of 0.15%", result.description)
+    }
+
+    @Test
+    fun `given a calculation when it is made then created at is taken from the clock`() {
+        val result = calculator.calculate(transaction("1000", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+
+        assertEquals(Instant.parse("2023-08-30T15:42:17.610059Z"), result.createdAt)
     }
 
     @Test
@@ -46,10 +58,17 @@ class FeeCalculatorServiceTest {
     }
 
     @Test
-    fun `given a crypto asset when the fee is calculated then it keeps eight decimals`() {
-        val result = calculator.calculate(transaction("0.12345678", AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP))
+    fun `given a crypto asset when the fee is calculated then it is rounded to two decimals like fiat`() {
+        val result = calculator.calculate(transaction("1000.50", AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP))
 
-        assertEquals(BigDecimal("0.00018519"), result.fee)
+        assertEquals(BigDecimal("1.50"), result.fee)
+    }
+
+    @Test
+    fun `given a crypto amount with more than two decimals when the fee is calculated then it is rejected`() {
+        assertThrows<InvalidAmountPrecisionException> {
+            calculator.calculate(transaction("0.12345678", AssetType.CRYPTO, TransactionType.MOBILE_TOP_UP))
+        }
     }
 
     @Test
@@ -67,8 +86,22 @@ class FeeCalculatorServiceTest {
     }
 
     @Test
+    fun `given a fiat amount with more than two decimals when the fee is calculated then it is rejected`() {
+        assertThrows<InvalidAmountPrecisionException> {
+            calculator.calculate(transaction("10.005", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+        }
+    }
+
+    @Test
+    fun `given trailing zeros beyond the allowed decimals when the fee is calculated then it is accepted`() {
+        val result = calculator.calculate(transaction("10.500", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+
+        assertEquals(BigDecimal("0.02"), result.fee)
+    }
+
+    @Test
     fun `given a type without a fee rule when the fee is calculated then it is rejected`() {
-        val emptyCalculator = FeeCalculatorService(emptyList())
+        val emptyCalculator = FeeCalculatorService(emptyList(), fixedClock)
 
         assertThrows<UnsupportedTransactionTypeException> {
             emptyCalculator.calculate(transaction("1000", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))

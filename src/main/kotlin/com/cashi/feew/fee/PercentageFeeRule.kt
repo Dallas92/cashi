@@ -1,7 +1,7 @@
 package com.cashi.feew.fee
 
-import com.cashi.feew.model.AssetType
 import com.cashi.feew.model.FeeCategory
+import com.cashi.feew.model.FeeConstants
 import com.cashi.feew.model.FeeResult
 import com.cashi.feew.model.FeeTransaction
 import com.cashi.feew.model.TransactionType
@@ -16,7 +16,7 @@ abstract class PercentageFeeRule(
         val fee =
             transaction.amount
                 .multiply(rate)
-                .setScale(transaction.assetType.feeScale, AssetType.ROUNDING_MODE)
+                .setScale(FeeConstants.DECIMAL_PLACES, FeeConstants.ROUNDING_MODE)
         return FeeResult(fee, rate, "${category.label} fee rate of ${percent(rate)}%")
     }
 
