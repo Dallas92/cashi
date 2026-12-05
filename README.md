@@ -72,6 +72,8 @@ Every log line written while handling a request carries the trace ID and span ID
 
 With the application running, Swagger UI is at http://localhost:8080/swagger-ui.html and the OpenAPI spec at http://localhost:8080/v3/api-docs.
 
+Swagger is enabled by default. Set `SWAGGER_ENABLED=false` (for example in production) to turn it off; then `/swagger-ui.html` and `/v3/api-docs` return 404.
+
 ## Project structure
 
 Base package `com.cashi.feew`:
