@@ -9,8 +9,8 @@ spring:
 
   security:
     user:
-      name: fee-client
-      password: fee-secret
+      name: ${API_USERNAME:fee-client}
+      password: ${API_PASSWORD:fee-secret}
 
   jackson:
     write:

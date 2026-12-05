@@ -45,7 +45,7 @@ Errors have this shape:
 
 ## Notes
 
-- The endpoint needs basic authentication (user and password in `application.yaml`, see the README). Every response carries the request's trace ID in the `X-Trace-Id` header.
+- The endpoint needs basic authentication (user and password from `application.yaml` placeholders, see the README). Every response carries the request's trace ID in the `X-Trace-Id` header.
 - Code lives in `controller` (`FeeApi` holds the endpoint mapping and all Swagger annotations, `FeeController` implements it, plus `GlobalExceptionHandler`), `dto` (request, response and error classes) and `config` (`ClockConfig`).
 - Until feature 06, the endpoint calls `FeeCalculatorService` directly. It does not store anything, and the workflow replaces that call later.
 - The tests are `@WebMvcTest` tests, so they do not need the database.

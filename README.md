@@ -75,14 +75,14 @@ docker compose down
 
 ## Authentication
 
-`POST /transaction/fee` needs basic authentication, because other services call it. The credentials are hard-coded in `application.yaml` (`spring.security.user.name` and `spring.security.user.password`: `fee-client` / `fee-secret`). Without them, or with wrong ones, the API answers 401 with the error code `UNAUTHORIZED`:
+`POST /transaction/fee` needs basic authentication, because other services call it. The credentials are placeholders in `application.yaml` (`spring.security.user.name` and `spring.security.user.password`) with the defaults `fee-client` / `fee-secret`; set the `API_USERNAME` and `API_PASSWORD` environment variables to change them. Without them, or with wrong ones, the API answers 401 with the error code `UNAUTHORIZED`:
 
 ```bash
 curl -u fee-client:fee-secret -X POST localhost:8080/transaction/fee -H 'content-type: application/json' \
   -d '{"transaction_id":"txn_001","amount":1000,"asset":"USD","asset_type":"FIAT","type":"Mobile Top Up"}'
 ```
 
-Swagger UI, the OpenAPI spec and `/actuator/health` are open. In Swagger UI, click **Authorize**, enter the same user and password, and "Try it out" sends them with each request (the login is kept across page reloads). Change the hard-coded credentials before using the service anywhere real.
+Swagger UI, the OpenAPI spec and `/actuator/health` are open. In Swagger UI, click **Authorize**, enter the same user and password, and "Try it out" sends them with each request (the login is kept across page reloads). Set `API_USERNAME` and `API_PASSWORD` before using the service anywhere real; the defaults are public in the repository.
 
 ## Logging
 

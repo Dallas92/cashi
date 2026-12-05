@@ -1,8 +1,8 @@
 spring:
   datasource:
     url: jdbc:h2:mem:feew;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
-    username: sa
-    password: ""
+    username: ${TEST_DB_USERNAME:sa}
+    password: ${TEST_DB_PASSWORD:}
 
 restate:
   registration:

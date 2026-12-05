@@ -31,7 +31,7 @@ flowchart LR
 | Component | Role | State |
 |-----------|------|-------|
 | `FeeApi` / `FeeController` | REST endpoint `POST /transaction/fee`, request validation, Swagger documentation | Built |
-| `SecurityConfig` / `JsonAuthenticationEntryPoint` | Basic authentication for the API (one hard-coded user from `application.yaml`); 401 with an `UNAUTHORIZED` error body. Swagger, the OpenAPI spec and `/actuator/health` stay open | Built |
+| `SecurityConfig` / `JsonAuthenticationEntryPoint` | Basic authentication for the API (one user from `application.yaml`, set through `API_USERNAME` and `API_PASSWORD`); 401 with an `UNAUTHORIZED` error body. Swagger, the OpenAPI spec and `/actuator/health` stay open | Built |
 | `TraceIdHeaderFilter` | Returns the trace ID of each request in the `X-Trace-Id` response header | Built |
 | `GlobalExceptionHandler` | Turns validation errors and malformed requests into 400 responses, and workflow problems into 503 (unavailable or timed out) or 500 (failed) | Built |
 | `RestateFeeWorkflowService` | Starts the workflow for a `transaction_id` and waits for its result through the Restate client | Built (feature 06) |
