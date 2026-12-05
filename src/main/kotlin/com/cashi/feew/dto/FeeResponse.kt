@@ -1,6 +1,7 @@
 package com.cashi.feew.dto
 
 import com.cashi.feew.model.AssetType
+import com.cashi.feew.model.FeeConstants
 import com.cashi.feew.model.FeeResult
 import com.cashi.feew.model.FeeTransaction
 import com.cashi.feew.model.TransactionState
@@ -32,7 +33,7 @@ data class FeeResponse(
             createdAt: Instant,
         ) = FeeResponse(
             transactionId = transaction.transactionId,
-            amount = transaction.amount.setScale(transaction.assetType.feeScale),
+            amount = transaction.amount.setScale(FeeConstants.DECIMAL_PLACES),
             asset = transaction.asset,
             assetType = transaction.assetType,
             type = transaction.type.displayName,

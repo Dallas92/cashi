@@ -4,6 +4,7 @@ import com.cashi.feew.exception.InvalidAmountException
 import com.cashi.feew.exception.InvalidAmountPrecisionException
 import com.cashi.feew.exception.UnsupportedTransactionTypeException
 import com.cashi.feew.fee.FeeRule
+import com.cashi.feew.model.FeeConstants
 import com.cashi.feew.model.FeeResult
 import com.cashi.feew.model.FeeTransaction
 import com.cashi.feew.model.TransactionType
@@ -18,7 +19,7 @@ class FeeCalculatorService(
 
     fun calculate(transaction: FeeTransaction): FeeResult {
         if (transaction.amount <= BigDecimal.ZERO) throw InvalidAmountException(transaction.amount)
-        val maxDecimals = transaction.assetType.feeScale
+        val maxDecimals = FeeConstants.DECIMAL_PLACES
         if (transaction.amount.stripTrailingZeros().scale() > maxDecimals) {
             throw InvalidAmountPrecisionException(transaction.amount, maxDecimals)
         }
