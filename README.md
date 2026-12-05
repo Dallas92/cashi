@@ -22,6 +22,7 @@ The planned features, with user stories and acceptance criteria, are in [docs/](
 - Restate (workflow engine, server in Docker, Kotlin SDK)
 - springdoc-openapi (Swagger UI) for API documentation
 - Micrometer Tracing (Brave) for trace and span IDs in the logs
+- Spring Security for basic authentication
 - ktlint for code style
 
 ## Architecture
@@ -72,9 +73,20 @@ Stop the containers:
 docker compose down
 ```
 
+## Authentication
+
+`POST /transaction/fee` needs basic authentication, because other services call it. The credentials are placeholders in `application.yaml` (`spring.security.user.name` and `spring.security.user.password`) with the defaults `fee-client` / `fee-secret`; set the `API_USERNAME` and `API_PASSWORD` environment variables to change them. Without them, or with wrong ones, the API answers 401 with the error code `UNAUTHORIZED`:
+
+```bash
+curl -u fee-client:fee-secret -X POST localhost:8080/transaction/fee -H 'content-type: application/json' \
+  -d '{"transaction_id":"txn_001","amount":1000,"asset":"USD","asset_type":"FIAT","type":"Mobile Top Up"}'
+```
+
+Swagger UI, the OpenAPI spec and `/actuator/health` are open. In Swagger UI, click **Authorize**, enter the same user and password, and "Try it out" sends them with each request (the login is kept across page reloads). Set `API_USERNAME` and `API_PASSWORD` before using the service anywhere real; the defaults are public in the repository.
+
 ## Logging
 
-Every log line written while handling a request carries the trace ID and span ID, for example `[663f1c2a9b7d4e10a1b2c3d4e5f60718,a1b2c3d4e5f60718] Calculating fee for transaction txn_001`. A request without a `traceparent` header gets a new trace; one with it continues that trace. Sampling is 100% (`management.tracing.sampling.probability`).
+Every log line written while handling a request carries the trace ID and span ID, for example `[663f1c2a9b7d4e10a1b2c3d4e5f60718,a1b2c3d4e5f60718] Calculating fee for transaction txn_001`. A request without a `traceparent` header gets a new trace; one with it continues that trace. Every response, including a 401, returns its trace ID in the `X-Trace-Id` header, so a caller can quote it when reporting a problem. The trace ID is not passed on to the Restate workflow yet, so the workflow's own log lines (such as the charge) show a different one. Sampling is 100% (`management.tracing.sampling.probability`).
 
 ## API documentation
 

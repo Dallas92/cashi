@@ -1,5 +1,7 @@
 package com.cashi.feew.controller
 
+import com.cashi.feew.config.JsonAuthenticationEntryPoint
+import com.cashi.feew.config.SecurityConfig
 import com.cashi.feew.exception.FeeWorkflowFailedException
 import com.cashi.feew.exception.FeeWorkflowUnavailableException
 import com.cashi.feew.fee.MobileTopUpFeeRule
@@ -17,9 +19,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.Clock
@@ -34,6 +38,8 @@ import kotlin.test.assertTrue
     FeeCalculatorService::class,
     MobileTopUpFeeRule::class,
     FakeFeeWorkflowConfig::class,
+    SecurityConfig::class,
+    JsonAuthenticationEntryPoint::class,
     FeeControllerTest.FixedClockConfig::class,
 )
 class FeeControllerTest {
@@ -53,7 +59,37 @@ class FeeControllerTest {
     fun resetWorkflow() = workflow.reset()
 
     private fun postFee(body: String) =
-        mockMvc.perform(post("/transaction/fee").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(
+            post("/transaction/fee")
+                .with(httpBasic("fee-client", "fee-secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body),
+        )
+
+    @Test
+    fun `given no credentials when a request is posted then 401 and the workflow is not started`() {
+        mockMvc
+            .perform(post("/transaction/fee").contentType(MediaType.APPLICATION_JSON).content(request()))
+            .andExpect(status().isUnauthorized)
+            .andExpect(header().exists("WWW-Authenticate"))
+            .andExpect(jsonPath("$.error").value("UNAUTHORIZED"))
+
+        assertEquals(0, workflow.calls)
+    }
+
+    @Test
+    fun `given a wrong password when a request is posted then 401`() {
+        mockMvc
+            .perform(
+                post("/transaction/fee")
+                    .with(httpBasic("fee-client", "wrong"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(request()),
+            ).andExpect(status().isUnauthorized)
+            .andExpect(jsonPath("$.error").value("UNAUTHORIZED"))
+
+        assertEquals(0, workflow.calls)
+    }
 
     @Test
     fun `given the challenge sample request when posted then the sample response is returned`() {

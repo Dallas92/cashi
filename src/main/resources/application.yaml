@@ -7,6 +7,11 @@ spring:
     username: ${DB_USERNAME:user}
     password: ${DB_PASSWORD:password}
 
+  security:
+    user:
+      name: ${API_USERNAME:fee-client}
+      password: ${API_PASSWORD:fee-secret}
+
   jackson:
     write:
       write-bigdecimal-as-plain: true
@@ -35,6 +40,7 @@ springdoc:
     enabled: ${SWAGGER_ENABLED:true}
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:true}
+    persist-authorization: true
 
 management:
   tracing:

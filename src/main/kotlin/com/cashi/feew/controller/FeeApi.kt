@@ -48,6 +48,11 @@ interface FeeApi {
             content = [Content(schema = Schema(implementation = ErrorResponse::class))],
         ),
         ApiResponse(
+            responseCode = "401",
+            description = "Missing or wrong basic authentication credentials",
+            content = [Content(schema = Schema(implementation = ErrorResponse::class))],
+        ),
+        ApiResponse(
             responseCode = "503",
             description = "The fee workflow (Restate) is unavailable or did not answer in time",
             content = [Content(schema = Schema(implementation = ErrorResponse::class))],
