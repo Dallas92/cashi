@@ -29,3 +29,13 @@ Only Mobile Top Up comes from the requirements; the other two types and their ra
 | International Transfer | 1.5% | Premium fee rate of 1.5% | `InternationalTransferFeeRule` |
 
 To add a type: a new `TransactionType` value (its `displayName` is the value clients send), one `PercentageFeeRule` subclass, and tests. The new type shows up in Swagger and in the request validation by itself, and the workflow and controller are untouched. All types use the same two-decimal, half-up rounding and the same amount and asset checks.
+
+## Notes
+
+- Plain Kotlin logic with no Restate dependency, so it is fast to unit test: the tests build `FeeCalculatorService` directly, without a Spring context.
+- Amounts and rates use `BigDecimal`.
+- Only `type` and `amount` decide the rate and fee. `asset_type` only decides the rounding scale. `asset` and `transaction_id` do not affect the fee.
+- Code layout under `com.cashi.feew`: `model` (data classes and enums), `service` (`FeeCalculatorService`, which picks the `FeeRule` for the transaction type), `fee` (the `FeeRule` interface and its implementations, one per transaction type) and `exception`. Each class has its own file.
+- The description is generated from the rate, so it stays correct if the rate changes.
+- The fee keeps the asset's scale (for example `1.50`). The JSON format is decided in feature 02.
+- `FeeCalculatorService.validate` holds the checks (positive amount, at most 1,000,000,000, at most two decimals, asset matches asset type, a rule exists) so the controller can run them before starting the workflow; `calculate` runs them and then applies the rule. It returns the fee, rate and description; the creation time is set when the row is recorded (feature 03).

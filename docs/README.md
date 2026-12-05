@@ -10,10 +10,10 @@ Each feature is written as a business user story with acceptance criteria, in th
 
 | # | Feature | Branch | Depends on |
 |---|---------|--------|------------|
-| 01 | [Fee calculation](features/01-fee-calculation/spec.md) | `feature/fee-calculation`, `feature/more-transaction-types` | none |
-| 02 | [API contract](features/02-api-contract/spec.md) | `feature/api-contract` | none |
-| 03 | [Persistence](features/03-persistence/spec.md) | `feature/persistence` | 02 |
-| 04 | [Fee processing](features/04-fee-processing/spec.md) | `feature/fee-workflow`, `feature/api-workflow-integration` | 01, 02, 03 |
+| 01 | [Fee calculation](features/01-fee-calculation.md) | `feature/fee-calculation`, `feature/more-transaction-types` | none |
+| 02 | [API contract](features/02-api-contract.md) | `feature/api-contract` | none |
+| 03 | [Persistence](features/03-persistence.md) | `feature/persistence` | 02 |
+| 04 | [Fee processing](features/04-fee-processing.md) | `feature/fee-workflow`, `feature/api-workflow-integration` | 01, 02, 03 |
 
 ## Assumptions
 
@@ -27,4 +27,4 @@ Each feature is written as a business user story with acceptance criteria, in th
 
 ## Story format
 
-Each story reads "As a ..., I want ..., so that ...". Acceptance criteria use Given / When / Then, so they became Cucumber scenarios. Each feature folder has two files: `spec.md` says what and why (the story, the criteria and the contract), and `plan.md` says how it is built (design choices, tables, classes). Change `spec.md` first, then the code, then `plan.md`.
+Each story reads "As a ..., I want ..., so that ...". Acceptance criteria use Given / When / Then, so they became Cucumber scenarios.
