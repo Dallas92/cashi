@@ -36,7 +36,6 @@ class FeeCalculatorService(
 
     fun calculate(transaction: FeeTransaction): FeeCalculation {
         validate(transaction)
-        val result = rulesByType.getValue(transaction.type).calculate(transaction)
-        return FeeCalculation(result.fee, result.rate, result.description)
+        return rulesByType.getValue(transaction.type).calculate(transaction)
     }
 }
