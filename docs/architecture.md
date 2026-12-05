@@ -33,13 +33,13 @@ flowchart LR
 | `FeeApi` / `FeeController` | REST endpoint `POST /transaction/fee`, request validation, Swagger documentation | Built |
 | `SecurityConfig` / `JsonAuthenticationEntryPoint` | Basic authentication for the API (one user from `application.yaml`, set through `API_USERNAME` and `API_PASSWORD`); 401 with an `UNAUTHORIZED` error body. Swagger, the OpenAPI spec and `/actuator/health` stay open | Built |
 | `TraceIdHeaderFilter` | Returns the trace ID of each request in the `X-Trace-Id` response header | Built |
-| `GlobalExceptionHandler` | Turns validation errors and malformed requests into 400 responses, and workflow problems into 503 (unavailable or timed out) or 500 (failed) | Built |
+| `GlobalExceptionHandler` | Turns validation errors and malformed requests into 400 responses, a reused `transaction_id` with different details into 409, and workflow problems into 503 (unavailable or timed out) or 500 (failed) | Built |
 | `RestateFeeWorkflowService` | Starts the workflow for a `transaction_id` and waits for its result through the Restate client | Built (feature 06) |
-| `FeeCalculatorService` | Validates the transaction, picks the `FeeRule` for its type, returns the fee, rate and description | Built |
-| `FeeRule` implementations | One rule per transaction type; `MobileTopUpFeeRule` charges 0.15% | Built |
+| `FeeCalculatorService` | Validates the transaction (positive and at most 1,000,000,000, two decimals, asset matches asset type, a rule exists), picks the `FeeRule` for its type, returns the fee, rate and description | Built |
+| `FeeRule` implementations | One rule per transaction type: `MobileTopUpFeeRule` 0.15%, `BillPaymentFeeRule` 0.25%, `InternationalTransferFeeRule` 1.5% | Built |
 | `FeeTransactionService` | Finds a stored result, or stores a calculation with `created_at` set to the current UTC time (an existing row for the same `transaction_id` is kept) | Built, called by the workflow |
 | PostgreSQL + Liquibase | Stores results in the `feew` schema; the schema is created by migrations | Built |
-| Restate server | Runs durable workflows (retries, no lost or duplicated steps); runs in Docker Compose and the app registers with it at startup | Built (setup only, workflow in feature 05) |
+| Restate server | Runs durable workflows (retries, no lost or duplicated steps); runs in Docker Compose and the app registers with it at startup | Built |
 | Fee workflow | Calculate, charge (simulated), record, keyed by `transaction_id` | Built (feature 05) |
 
 ## Request flow
@@ -98,8 +98,10 @@ Amounts and fees are `NUMERIC` with 2 decimals, and the enums are stored by name
 flowchart TB
     controller[controller<br/>FeeApi, FeeController, GlobalExceptionHandler]
     dto[dto<br/>FeeRequest, FeeResponse, ErrorResponse]
-    service[service<br/>FeeCalculatorService, FeeTransactionService]
-    fee[fee<br/>FeeRule, PercentageFeeRule, MobileTopUpFeeRule]
+    service[service<br/>FeeCalculatorService, FeeChargeService, FeeTransactionService, RestateFeeWorkflowService]
+    restate[restate<br/>FeeWorkflow, RestateRegistrar, workflow classes]
+    config[config<br/>SecurityConfig, OpenApiConfig, ClockConfig, TraceIdHeaderFilter]
+    fee[fee<br/>FeeRule, PercentageFeeRule, one rule per type]
     model[model<br/>Asset, AssetType, TransactionType, TransactionState, FeeTransaction, FeeCalculation]
     repository[repository<br/>FeeTransactionRepository]
     entity[entity<br/>FeeTransactionEntity]
@@ -107,6 +109,9 @@ flowchart TB
 
     controller --> dto
     controller --> service
+    service --> restate
+    restate --> service
+    controller --> config
     service --> fee
     service --> repository
     repository --> entity
@@ -126,5 +131,6 @@ flowchart TB
 | Logging and tracing | Micrometer Tracing (Brave); trace ID and span ID in every log line |
 | Workflow engine | Restate 1.8 server in Docker Compose; Restate Kotlin SDK |
 | API documentation | springdoc-openapi (Swagger UI at `/swagger-ui.html`) |
-| Tests | JUnit 5, `@WebMvcTest`, `@DataJpaTest` on in-memory H2 |
+| Security | Spring Security, basic authentication |
+| Tests | JUnit 5, `@WebMvcTest`, `@DataJpaTest` on in-memory H2, Cucumber (BDD) |
 | Code style | ktlint with a pre-commit hook |
