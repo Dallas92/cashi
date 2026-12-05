@@ -25,7 +25,13 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
     SpringDocWebMvcConfiguration::class,
     SpringDocKotlinConfiguration::class,
 )
-@Import(OpenApiConfig::class, ClockConfig::class, FeeCalculatorService::class, MobileTopUpFeeRule::class)
+@Import(
+    OpenApiConfig::class,
+    ClockConfig::class,
+    FeeCalculatorService::class,
+    MobileTopUpFeeRule::class,
+    FakeFeeWorkflowConfig::class,
+)
 class OpenApiTest {
     @Autowired
     private lateinit var mockMvc: MockMvc

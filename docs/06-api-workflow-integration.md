@@ -16,4 +16,6 @@ As an **API client**, I want `POST /transaction/fee` to run the fee workflow and
 ## Notes
 
 - The controller calls the workflow through the Restate client and maps its result to the response model from feature 02.
-- If `run` answers 409 (the key already ran), the controller attaches to the existing workflow and returns its result.
+- The controller still validates first (fail fast, no Restate call for bad requests). Then it submits the workflow with `send` and waits on the workflow handle with `attach`, so a first request and a repeat both return the stored result.
+- Restate unreachable, or no answer within `fee.workflow.timeout` (10s by default): 503 `WORKFLOW_UNAVAILABLE`. A failed workflow: 500 `WORKFLOW_FAILED`.
+- A repeat for a key that already ran is the same path: `send` reports it as already accepted and `attach` returns the existing result.

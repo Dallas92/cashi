@@ -1,6 +1,6 @@
 # Architecture
 
-How the system is put together, what it is built from, and which parts exist today. Parts marked **planned** are not built yet; their details follow the feature docs in [docs/](README.md).
+How the system is put together, what it is built from, and which parts exist today. Details of each part follow the feature docs in [docs/](README.md).
 
 ## Components
 
@@ -20,46 +20,29 @@ flowchart LR
     db[(PostgreSQL<br/>schema feew)]
 
     client -->|POST /transaction/fee| api
-    api -->|today: calculate directly| calc
-    api -.->|planned: start workflow| restate
-    restate -.->|durable steps| wf
-    wf -.-> calc
-    wf -.-> rec
+    api -->|validate| calc
+    api -->|start and attach| restate
+    restate -->|durable steps| wf
+    wf --> calc
+    wf --> rec
     rec --> db
 ```
 
 | Component | Role | State |
 |-----------|------|-------|
 | `FeeApi` / `FeeController` | REST endpoint `POST /transaction/fee`, request validation, Swagger documentation | Built |
-| `GlobalExceptionHandler` | Turns validation errors and malformed requests into 400 responses | Built |
+| `GlobalExceptionHandler` | Turns validation errors and malformed requests into 400 responses, and workflow problems into 503 (unavailable or timed out) or 500 (failed) | Built |
+| `RestateFeeWorkflowService` | Starts the workflow for a `transaction_id` and waits for its result through the Restate client | Built (feature 06) |
 | `FeeCalculatorService` | Validates the transaction, picks the `FeeRule` for its type, returns the fee, rate, description and `created_at` from the clock | Built |
 | `FeeRule` implementations | One rule per transaction type; `MobileTopUpFeeRule` charges 0.15% | Built |
-| `FeeTransactionService` | Stores a calculation, or returns the existing row for the same `transaction_id` | Built, not called by the endpoint yet |
+| `FeeTransactionService` | Stores a calculation, or returns the existing row for the same `transaction_id` | Built, called by the workflow |
 | PostgreSQL + Liquibase | Stores results in the `feew` schema; the schema is created by migrations | Built |
 | Restate server | Runs durable workflows (retries, no lost or duplicated steps); runs in Docker Compose and the app registers with it at startup | Built (setup only, workflow in feature 05) |
-| Fee workflow | Calculate, charge (simulated), record, keyed by `transaction_id` | Built (feature 05); the endpoint does not call it yet (feature 06) |
+| Fee workflow | Calculate, charge (simulated), record, keyed by `transaction_id` | Built (feature 05) |
 
-## What happens today
+## Request flow
 
-The endpoint calculates the fee and returns it. Nothing is stored, and there is no workflow yet.
-
-```mermaid
-sequenceDiagram
-    actor C as Client
-    participant A as FeeController
-    participant S as FeeCalculatorService
-    C->>A: POST /transaction/fee
-    A->>A: validate request (400 on error)
-    A->>S: calculate(transaction)
-    S->>S: check amount, decimals, asset type
-    S->>S: apply the FeeRule for the type
-    S-->>A: fee, rate, description, created_at
-    A-->>C: 200 with the fee and state SETTLED - PENDING FEE
-```
-
-## Target flow (planned)
-
-The endpoint hands the transaction to a Restate workflow. Each step is durable, so a crash or a retry does not charge twice.
+The endpoint validates the request, then hands the transaction to a Restate workflow. Each step is durable, so a crash or a retry does not charge twice.
 
 ```mermaid
 sequenceDiagram
@@ -71,6 +54,7 @@ sequenceDiagram
     participant T as FeeTransactionService
     participant D as PostgreSQL
     C->>A: POST /transaction/fee
+    A->>A: validate request (400 on error)
     A->>R: start workflow (key = transaction_id)
     R->>W: run
     W->>S: step 1: calculate fee
@@ -82,7 +66,7 @@ sequenceDiagram
     A-->>C: 200 with the fee and state
 ```
 
-Submitting the same `transaction_id` again returns the stored result instead of charging again.
+Submitting the same `transaction_id` again starts nothing new: Restate reports the workflow as already accepted, the endpoint waits for its result and returns the same response. If Restate cannot be reached or does not answer within `fee.workflow.timeout`, the endpoint returns 503.
 
 ## Data model
 

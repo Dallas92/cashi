@@ -47,6 +47,11 @@ interface FeeApi {
             description = "Invalid or malformed request",
             content = [Content(schema = Schema(implementation = ErrorResponse::class))],
         ),
+        ApiResponse(
+            responseCode = "503",
+            description = "The fee workflow (Restate) is unavailable or did not answer in time",
+            content = [Content(schema = Schema(implementation = ErrorResponse::class))],
+        ),
     )
     @PostMapping("/transaction/fee")
     fun calculateFee(

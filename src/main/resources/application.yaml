@@ -22,6 +22,14 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+restate:
+  client:
+    base-uri: ${RESTATE_INGRESS_URL:http://localhost:8081}
+
+fee:
+  workflow:
+    timeout: ${FEE_WORKFLOW_TIMEOUT:10s}
+
 springdoc:
   api-docs:
     enabled: ${SWAGGER_ENABLED:true}

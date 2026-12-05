@@ -8,6 +8,7 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - Swagger is on by default; `SWAGGER_ENABLED=false` switches it off
 - Logging: Micrometer Tracing with Brave puts `[traceId,spanId]` in every log line (`logging.pattern.correlation`); log with SLF4J (`LoggerFactory.getLogger(javaClass)`)
 - Postgres via Docker Compose, Liquibase migrations, Spring Data JPA
+- `POST /transaction/fee` validates through `FeeCalculatorService.validate`, then calls the `FeeWorkflowService` interface (`RestateFeeWorkflowService`: submit, then attach to the workflow handle, with `fee.workflow.timeout`); tests use `FakeFeeWorkflowService`. The client reads `restate.client.base-uri` (ingress, port 8081, not the app's 8080)
 - Restate for workflow execution: server in Docker Compose (service `restate`: ingress 8081, admin 9070), Kotlin SDK Spring starter; the app serves its services on port 9080 and `RestateRegistrar` registers it at startup (`restate.registration.*`, disabled in the `test` profile). Handlers use the reflection style: the first parameter is the request body, there is no `ctx` parameter. The SDK needs Jackson 2 `databind`, added to `pom.xml`. Workflow inputs and step results are `@Serializable` (kotlinx.serialization plugin in `pom.xml`), with `BigDecimalSerializer` and `InstantSerializer`; durable steps use `runBlock` and domain errors become `TerminalException`
 
 ## Run and test
