@@ -9,11 +9,13 @@ import java.math.BigDecimal
 class FeeChargeService {
     private val log = LoggerFactory.getLogger(javaClass)
 
+    fun referenceFor(transactionId: String): String = "charge_$transactionId"
+
     fun charge(
         transactionId: String,
         fee: BigDecimal,
     ): String {
         log.info("Charging fee {} for transaction {}", fee, transactionId)
-        return "charge_$transactionId"
+        return referenceFor(transactionId)
     }
 }

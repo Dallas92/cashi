@@ -17,18 +17,11 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import java.math.BigDecimal
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 import kotlin.test.assertEquals
 
 class FeeCalculatorServiceTest {
-    private val fixedClock = Clock.fixed(Instant.parse("2023-08-30T15:42:17.610059Z"), ZoneOffset.UTC)
     private val calculator =
-        FeeCalculatorService(
-            listOf(MobileTopUpFeeRule(), BillPaymentFeeRule(), InternationalTransferFeeRule()),
-            fixedClock,
-        )
+        FeeCalculatorService(listOf(MobileTopUpFeeRule(), BillPaymentFeeRule(), InternationalTransferFeeRule()))
 
     private fun transaction(
         amount: String,
@@ -44,13 +37,6 @@ class FeeCalculatorServiceTest {
         assertEquals(BigDecimal("1.50"), result.fee)
         assertEquals(BigDecimal("0.0015"), result.rate)
         assertEquals("Standard fee rate of 0.15%", result.description)
-    }
-
-    @Test
-    fun `given a calculation when it is made then created at is taken from the clock`() {
-        val result = calculator.calculate(transaction("1000", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
-
-        assertEquals(Instant.parse("2023-08-30T15:42:17.610059Z"), result.createdAt)
     }
 
     @ParameterizedTest(name = "{0} {1} amount {2} gives a fee of {3}")
@@ -140,7 +126,7 @@ class FeeCalculatorServiceTest {
 
     @Test
     fun `given a type without a fee rule when the fee is calculated then it is rejected`() {
-        val emptyCalculator = FeeCalculatorService(emptyList(), fixedClock)
+        val emptyCalculator = FeeCalculatorService(emptyList())
 
         assertThrows<UnsupportedTransactionTypeException> {
             emptyCalculator.calculate(transaction("1000", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))

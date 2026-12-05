@@ -28,6 +28,7 @@ class FeeController(
         return FeeResponse.of(
             result.transaction.toFeeTransaction(),
             result.calculation.toFeeCalculation(),
+            result.createdAt,
             result.state,
         )
     }

@@ -12,17 +12,28 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.test.context.ActiveProfiles
 import java.math.BigDecimal
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
-@Import(FeeTransactionService::class)
+@Import(FeeTransactionService::class, FeeTransactionServiceTest.FixedClockConfig::class)
 class FeeTransactionServiceTest {
+    @TestConfiguration
+    class FixedClockConfig {
+        @Bean
+        fun clock(): Clock = Clock.fixed(Instant.parse("2023-08-30T15:42:17.610059Z"), ZoneOffset.UTC)
+    }
+
     @Autowired
     private lateinit var service: FeeTransactionService
 
@@ -42,7 +53,7 @@ class FeeTransactionServiceTest {
     ) = FeeTransaction(id, BigDecimal(amount), asset, assetType, TransactionType.MOBILE_TOP_UP)
 
     private fun calculation(fee: String) =
-        FeeCalculation(BigDecimal(fee), BigDecimal("0.0015"), "Standard fee rate of 0.15%", createdAt)
+        FeeCalculation(BigDecimal(fee), BigDecimal("0.0015"), "Standard fee rate of 0.15%")
 
     private fun reload(id: String) =
         entityManager.run {
@@ -111,5 +122,24 @@ class FeeTransactionServiceTest {
     @Test
     fun `given an unknown id when it is looked up then nothing is found`() {
         assertEquals(false, repository.findById("txn_missing").isPresent)
+    }
+
+    @Test
+    fun `given a recorded transaction when it is looked up then the stored row is returned`() {
+        service.record(
+            transaction("txn_find", "1000.00", Asset.USD, AssetType.FIAT),
+            calculation("1.50"),
+            TransactionState.SETTLED_PENDING_FEE,
+        )
+
+        val found = service.find("txn_find")
+
+        assertEquals(BigDecimal("1.50"), found?.fee)
+        assertEquals(createdAt, found?.createdAt)
+    }
+
+    @Test
+    fun `given an unknown transaction id when it is looked up then nothing is returned`() {
+        assertNull(service.find("txn_missing"))
     }
 }

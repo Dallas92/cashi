@@ -7,11 +7,16 @@ import com.cashi.feew.model.TransactionState
 import com.cashi.feew.repository.FeeTransactionRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Clock
 
 @Service
 class FeeTransactionService(
     private val repository: FeeTransactionRepository,
+    private val clock: Clock,
 ) {
+    @Transactional(readOnly = true)
+    fun find(transactionId: String): FeeTransactionEntity? = repository.findById(transactionId).orElse(null)
+
     @Transactional
     fun record(
         transaction: FeeTransaction,
@@ -30,7 +35,7 @@ class FeeTransactionService(
                     rate = calculation.rate,
                     state = state,
                     description = calculation.description,
-                    createdAt = calculation.createdAt,
+                    createdAt = clock.instant(),
                 ),
             )
 }

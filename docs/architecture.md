@@ -35,9 +35,9 @@ flowchart LR
 | `TraceIdHeaderFilter` | Returns the trace ID of each request in the `X-Trace-Id` response header | Built |
 | `GlobalExceptionHandler` | Turns validation errors and malformed requests into 400 responses, and workflow problems into 503 (unavailable or timed out) or 500 (failed) | Built |
 | `RestateFeeWorkflowService` | Starts the workflow for a `transaction_id` and waits for its result through the Restate client | Built (feature 06) |
-| `FeeCalculatorService` | Validates the transaction, picks the `FeeRule` for its type, returns the fee, rate, description and `created_at` from the clock | Built |
+| `FeeCalculatorService` | Validates the transaction, picks the `FeeRule` for its type, returns the fee, rate and description | Built |
 | `FeeRule` implementations | One rule per transaction type; `MobileTopUpFeeRule` charges 0.15% | Built |
-| `FeeTransactionService` | Stores a calculation, or returns the existing row for the same `transaction_id` | Built, called by the workflow |
+| `FeeTransactionService` | Finds a stored result, or stores a calculation with `created_at` set to the current UTC time (an existing row for the same `transaction_id` is kept) | Built, called by the workflow |
 | PostgreSQL + Liquibase | Stores results in the `feew` schema; the schema is created by migrations | Built |
 | Restate server | Runs durable workflows (retries, no lost or duplicated steps); runs in Docker Compose and the app registers with it at startup | Built (setup only, workflow in feature 05) |
 | Fee workflow | Calculate, charge (simulated), record, keyed by `transaction_id` | Built (feature 05) |
@@ -59,16 +59,18 @@ sequenceDiagram
     A->>A: validate request (400 on error)
     A->>R: start workflow (key = transaction_id)
     R->>W: run
-    W->>S: step 1: calculate fee
-    W->>W: step 2: charge fee (simulated)
-    W->>T: step 3: record result
-    T->>D: insert, or return the existing row
+    W->>T: step 1: find an existing result
+    T->>D: look up transaction_id (stop here if found)
+    W->>S: step 2: calculate fee
+    W->>W: step 3: charge fee (simulated)
+    W->>T: step 4: record result
+    T->>D: insert with created_at = now (UTC)
     W-->>R: result
     R-->>A: result
     A-->>C: 200 with the fee and state
 ```
 
-Submitting the same `transaction_id` again starts nothing new: Restate reports the workflow as already accepted, the endpoint waits for its result and returns the same response. If Restate cannot be reached or does not answer within `fee.workflow.timeout`, the endpoint returns 503.
+Submitting the same `transaction_id` again starts nothing new: Restate reports the workflow as already accepted, the endpoint waits for its result and returns the same response. If Restate has already forgotten the workflow (it keeps finished ones for 24 hours by default), step 1 finds the stored row and the workflow returns it without charging. If Restate cannot be reached or does not answer within `fee.workflow.timeout`, the endpoint returns 503.
 
 ## Data model
 

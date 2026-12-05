@@ -45,6 +45,10 @@ class FeeSteps(
     @After
     fun removeStoredFees() = repository.deleteAll()
 
+    @Given("Restate has forgotten the earlier workflows")
+    @When("Restate forgets the earlier workflows")
+    fun restateForgets() = workflow.reset()
+
     @Given("a service client with valid credentials")
     fun validCredentials() {
         credentials = httpBasic("fee-client", "fee-secret")

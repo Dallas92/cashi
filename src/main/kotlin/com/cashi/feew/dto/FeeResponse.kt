@@ -10,6 +10,7 @@ import com.cashi.feew.model.TransactionType
 import tools.jackson.databind.PropertyNamingStrategies
 import tools.jackson.databind.annotation.JsonNaming
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
@@ -33,6 +34,7 @@ data class FeeResponse(
         fun of(
             transaction: FeeTransaction,
             calculation: FeeCalculation,
+            createdAt: Instant,
             state: TransactionState,
         ) = FeeResponse(
             transactionId = transaction.transactionId,
@@ -43,7 +45,7 @@ data class FeeResponse(
             fee = calculation.fee,
             state = state,
             rate = calculation.rate,
-            createdAt = CREATED_AT_FORMAT.format(calculation.createdAt),
+            createdAt = CREATED_AT_FORMAT.format(createdAt),
             description = calculation.description,
         )
     }

@@ -16,6 +16,17 @@ Feature: Idempotency
     And 1 fee record is stored for transaction "txn_retry"
     And the fee was charged 1 time
 
+  Scenario: A transaction is not charged again after Restate has forgotten it
+    When the client submits this transaction:
+      | transaction_id | amount | asset | asset_type | type          |
+      | txn_late       | 1000   | USD   | FIAT       | Mobile Top Up |
+    And Restate forgets the earlier workflows
+    And the client submits the same transaction again
+    Then the response status is 200
+    And both responses are identical
+    And 1 fee record is stored for transaction "txn_late"
+    And the fee was charged 1 time
+
   Scenario: Different transactions are each charged
     When the client submits this transaction:
       | transaction_id | amount | asset | asset_type | type          |
