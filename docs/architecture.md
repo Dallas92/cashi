@@ -1,6 +1,6 @@
 # Architecture
 
-How the system is put together, what it is built from, and which parts exist today. Details of each part follow the feature docs in [docs/](README.md).
+How the system is put together, what it is built from, and which parts exist today. Details of each part follow the feature docs in [docs/features/](README.md).
 
 ## Components
 

@@ -2,7 +2,7 @@
 
 A REST API that calculates, charges and records the fee for a transaction. It is built with Kotlin and Spring Boot, and the fee is processed by a durable [Restate](https://restate.dev/) workflow, so a crash or a retry never charges a fee twice.
 
-The service requirements are in [docs/challenge-requirements.md](docs/challenge-requirements.md); the feature user stories are in [docs/](docs/README.md).
+The service requirements are in [docs/requirements.md](docs/requirements.md); the feature user stories are in [docs/features/](docs/README.md).
 
 ## What it does
 
