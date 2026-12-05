@@ -1,6 +1,6 @@
 # Feature documentation
 
-Each feature is written as a business user story with acceptance criteria, in the order we plan to build them. One feature is one `feature/<name>` branch and one pull request.
+Each feature is written as a business user story with acceptance criteria, in the order they were built. One feature is one `feature/<name>` branch and one pull request. All nine features are built; the stories were updated afterwards where later work changed them (for example 409 conflicts, the amount limit and the stored-result lookup).
 
 | # | Feature | Branch | Depends on |
 |---|---------|--------|------------|
@@ -22,6 +22,9 @@ The original challenge text is in [challenge-requirements.md](challenge-requirem
 - Mobile Top Up is the only transaction type with a fee defined in the challenge: 0.15%.
 - Only the state `SETTLED - PENDING FEE` appears in the challenge. The workflow uses only that state.
 - Bill Payment (0.25%) and International Transfer (1.5%) are our own proposal.
+- The maximum amount (1,000,000,000) is our own choice; the database column allows more, but an unbounded value would fail late.
+- A reused `transaction_id` with different details is a 409 conflict, not a silent return of the first result.
+- The API uses one shared basic-authentication user taken from configuration, not per-client credentials.
 
 ## Story format
 

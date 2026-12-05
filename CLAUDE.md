@@ -52,6 +52,7 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - `entity`: JPA entities, one per table
 - `repository`: Spring Data repositories
 - `fee`: the `FeeRule` interface and its implementations; each transaction type gets its own rule file
+- `restate`: the `FeeWorkflow`, its `@Serializable` input and output classes and serializers, and `RestateRegistrar`
 - BDD: Cucumber features in `src/test/resources/features`, steps and Spring setup in `src/test/kotlin/com/cashi/feew/bdd` (runner `CucumberTest`, H2, fixed clock, `InProcessFeeWorkflowService` instead of Restate); add a scenario for every new behaviour
 - Tests mirror the main package structure
 - Test helpers take `assetType` and `type` explicitly, with no default values
