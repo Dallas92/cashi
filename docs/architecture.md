@@ -13,7 +13,7 @@ flowchart LR
         api[FeeController<br/>implements FeeApi]
         calc[FeeCalculatorService<br/>+ FeeRule per transaction type]
         rec[FeeTransactionService]
-        wf[Fee workflow<br/>planned]
+        wf[Fee workflow]
     end
 
     restate[(Restate server)]
@@ -37,7 +37,7 @@ flowchart LR
 | `FeeTransactionService` | Stores a calculation, or returns the existing row for the same `transaction_id` | Built, not called by the endpoint yet |
 | PostgreSQL + Liquibase | Stores results in the `feew` schema; the schema is created by migrations | Built |
 | Restate server | Runs durable workflows (retries, no lost or duplicated steps); runs in Docker Compose and the app registers with it at startup | Built (setup only, workflow in feature 05) |
-| Fee workflow | Calculate, charge (simulated), record, keyed by `transaction_id` | Planned (feature 05) |
+| Fee workflow | Calculate, charge (simulated), record, keyed by `transaction_id` | Built (feature 05); the endpoint does not call it yet (feature 06) |
 
 ## What happens today
 
