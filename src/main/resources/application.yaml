@@ -8,7 +8,6 @@ spring:
     password: ${DB_PASSWORD:password}
 
   jackson:
-    property-naming-strategy: SNAKE_CASE
     write:
       write-bigdecimal-as-plain: true
 

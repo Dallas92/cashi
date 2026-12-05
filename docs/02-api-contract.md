@@ -14,7 +14,7 @@ As an **API client**, I want a clear `POST /transaction/fee` endpoint with a doc
 - Given an `amount` with more decimals than the asset type allows (2, for both FIAT and CRYPTO), when it is posted, then the response is 400.
 - Given an unknown `asset_type` or malformed JSON, when it is posted, then the response is 400.
 - Given an unsupported `type`, when it is posted, then the response is 422 with a clear message.
-- Field names use snake_case in JSON.
+- Field names use snake_case in JSON, set with `@JsonNaming` on the request and response DTOs.
 
 ## Format
 

@@ -40,7 +40,7 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - `service`: business logic, class names end with `Service`
 - `exception`: custom exceptions
 - `controller`: REST controllers and the global exception handler
-- `dto`: request, response and error payload classes
+- `dto`: request, response and error payload classes; snake_case JSON names come from `@JsonNaming` on the DTOs
 - `config`: Spring configuration classes
 - `fee`: the `FeeRule` interface and its implementations; each transaction type gets its own rule file
 - Tests mirror the main package structure
@@ -50,5 +50,5 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 
 - No unnecessary comments in code or config (the explanatory comments in `pom.xml` are intentional)
 - Commit and push only on `feature/...` branches; never push to `main` and never force push
-- Merge PRs only when asked
+- Merge PRs only when asked, and always squash merge (`gh pr merge --squash`) so each PR is one commit on `main`
 - Branch names: `feature/<feature-name>` (for example `feature/fee-calculation`); never work directly on `main`
