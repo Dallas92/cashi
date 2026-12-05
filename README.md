@@ -2,7 +2,7 @@
 
 A REST API that calculates, charges and records the fee for a transaction. It is built with Kotlin and Spring Boot, and the fee is processed by a durable [Restate](https://restate.dev/) workflow, so a crash or a retry never charges a fee twice.
 
-This is the solution to the Cashi technology challenge. The original requirements are in [docs/challenge-requirements.md](docs/challenge-requirements.md); the feature user stories are in [docs/](docs/README.md).
+The service requirements are in [docs/challenge-requirements.md](docs/challenge-requirements.md); the feature user stories are in [docs/](docs/README.md).
 
 ## What it does
 
@@ -37,7 +37,7 @@ Response:
 }
 ```
 
-Supported transaction types (the challenge defines only the first; the other two are our own proposal):
+Supported transaction types:
 
 | Type | Rate | Description in the response |
 |------|------|-----------------------------|
@@ -136,7 +136,7 @@ The application registers itself with Restate on startup (admin API on port 9070
 
 No database or Restate is needed: tests use an in-memory H2 database in PostgreSQL mode, and the BDD scenarios use an in-process stand-in for the workflow. The suite has unit tests, controller tests (`@WebMvcTest`), database tests (`@DataJpaTest`) and Cucumber scenarios.
 
-The BDD scenarios are plain Given / When / Then files in `src/test/resources/features`: fee calculation, the challenge sample, request validation, authentication, idempotency and transaction types. They can be read without knowing Kotlin. The steps are in `src/test/kotlin/com/cashi/feew/bdd`.
+The BDD scenarios are plain Given / When / Then files in `src/test/resources/features`: fee calculation, the sample request and response, request validation, authentication, idempotency and transaction types. They can be read without knowing Kotlin. The steps are in `src/test/kotlin/com/cashi/feew/bdd`.
 
 To check the real Restate round trip by hand, start the stack as in [Getting started](#getting-started) and send the request above. To call the workflow directly in Restate (the key in the path is the `transaction_id`; a second `run` for the same key returns 409, fetch the stored result with `attach`):
 
@@ -172,7 +172,7 @@ Every log line written while handling a request carries the trace ID and span ID
 
 ## Design decisions and trade-offs
 
-- **The charge is simulated.** The challenge has no payment system, so the charge step only returns a reference (`charge_<transaction_id>`). It is a real durable step, so a real payment call can replace it without changing the workflow.
+- **The charge is simulated.** There is no payment system to call, so the charge step only returns a reference (`charge_<transaction_id>`). It is a real durable step, so a real payment call can replace it without changing the workflow.
 - **Idempotency by `transaction_id`.** The workflow key is the `transaction_id`. Submitting the same one again attaches to the first run and returns its stored result: one charge, one row. Restate keeps a finished workflow for only 24 hours by default, so the workflow also looks the `transaction_id` up in the database first: if a row exists it returns that stored result without charging, however long ago it was recorded. A different payload under an already used id gets the first result back.
 - **Rounding.** The fee is rounded half up to two decimals, for fiat and crypto alike (`rate` stays exact, for example 0.0015). Amounts with more than two decimals are rejected rather than rounded.
 - **Validate first, then start the workflow.** The controller checks the request before calling Restate, so bad input is a fast 400 and nothing is charged. The workflow checks again, and a validation failure inside it is a terminal error that Restate does not retry.
@@ -180,7 +180,7 @@ Every log line written while handling a request carries the trace ID and span ID
 - **Strict enums.** `asset`, `asset_type` and `type` are matched exactly (case included); an unknown value is a 400.
 - **UTC timestamps.** `created_at` is the time the fee is recorded, taken from an injected UTC clock (which makes it testable) and stored with the row. The record step is journaled by Restate, so a retry returns the same value.
 - **Restate SDK on Spring Boot 4.** The workflow uses the SDK's reflection style (no `ctx` parameter), `@Serializable` workflow classes with kotlinx.serialization, and Jackson 2 `databind`, which the SDK still needs next to Spring Boot 4's Jackson 3.
-- **Basic authentication with fixed credentials.** Enough for service-to-service calls in this challenge. The values come from placeholders, but the defaults are public, so real use needs real values (and HTTPS), or a different mechanism.
+- **Basic authentication with fixed credentials.** Enough for service-to-service calls. The values come from placeholders, but the defaults are public, so real use needs real values (and HTTPS), or a different mechanism.
 - **Tests use H2, and the BDD scenarios use a stand-in workflow.** The test suite runs anywhere without Docker. The cost is that Restate's durability (resume after a crash, retry of a failed charge) is not covered by an automated test; the real round trip was checked by hand against Docker Compose.
 - **The trace ID is not passed to Restate.** The workflow's own log lines (such as the charge) show a different trace ID than the request.
 - **Database data is temporary.** PostgreSQL runs with in-memory storage, so every `docker compose up` starts empty.
