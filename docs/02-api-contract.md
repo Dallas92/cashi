@@ -8,13 +8,38 @@ As an **API client**, I want a clear `POST /transaction/fee` endpoint with a doc
 
 ## Acceptance criteria
 
-- Given a valid request with `transaction_id`, `amount`, `asset`, `asset_type` and `type`, when it is posted, then the response contains `transaction_id`, `amount`, `asset`, `type`, `fee`, `state`, `rate`, `created_at` and `description`.
+- Given a valid request with `transaction_id`, `amount`, `asset`, `asset_type` and `type`, when it is posted, then the response is 200 and contains `transaction_id`, `amount`, `asset`, `asset_type`, `type`, `fee`, `state`, `rate`, `created_at` and `description`.
 - Given a request with a missing or blank field, when it is posted, then the response is 400 and names the invalid field.
-- Given a negative or zero `amount`, when it is posted, then the response is 400.
-- Given an unsupported `type`, when it is posted, then the response is a client error with a clear message.
-- Field names use snake_case in JSON. `created_at` is formatted as in the challenge sample, for example `2023-08-30 15:42:17.610059`.
+- Given a zero or negative `amount`, when it is posted, then the response is 400.
+- Given an `amount` with more decimals than the asset type allows (2 for FIAT, 8 for CRYPTO), when it is posted, then the response is 400.
+- Given an unknown `asset_type` or malformed JSON, when it is posted, then the response is 400.
+- Given an unsupported `type`, when it is posted, then the response is 422 with a clear message.
+- Field names use snake_case in JSON.
+
+## Format
+
+- `amount` and `fee` keep the asset type's decimals: `1000.00` and `1.50` for FIAT, up to 8 decimals for CRYPTO. They are written in plain notation, never as `1E-8`.
+- `created_at` is a UTC timestamp formatted like the challenge sample, for example `2023-08-30 15:42:17.610059`.
+- `state` is `SETTLED - PENDING FEE` for now.
+
+Errors have this shape:
+
+```json
+{
+  "error": "VALIDATION_ERROR",
+  "message": "Request validation failed",
+  "details": [{ "field": "amount", "message": "must be greater than 0" }]
+}
+```
+
+| Status | `error` | When |
+|--------|---------|------|
+| 400 | `VALIDATION_ERROR` | A field is missing, blank or invalid, or the amount has too many decimals |
+| 400 | `MALFORMED_REQUEST` | The body is missing, not JSON, or has an invalid value such as an unknown `asset_type` |
+| 422 | `UNSUPPORTED_TRANSACTION_TYPE` | `type` is not a known transaction type |
 
 ## Notes
 
-- This feature only defines models, validation and error handling. The controller returns a stub until feature 06.
-- The challenge sample response may or may not include `asset_type`; confirm against the original PDF.
+- Code lives in `controller` (`FeeController`, `GlobalExceptionHandler`), `dto` (request, response and error classes) and `config` (`ClockConfig`).
+- Until feature 06, the endpoint calls `FeeCalculatorService` directly. It does not store anything, and the workflow replaces that call later.
+- The tests are `@WebMvcTest` tests, so they do not need the database.

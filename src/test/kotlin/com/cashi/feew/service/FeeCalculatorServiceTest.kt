@@ -1,6 +1,7 @@
 package com.cashi.feew.service
 
 import com.cashi.feew.exception.InvalidAmountException
+import com.cashi.feew.exception.InvalidAmountPrecisionException
 import com.cashi.feew.exception.UnsupportedTransactionTypeException
 import com.cashi.feew.fee.MobileTopUpFeeRule
 import com.cashi.feew.model.AssetType
@@ -64,6 +65,20 @@ class FeeCalculatorServiceTest {
         assertThrows<InvalidAmountException> {
             calculator.calculate(transaction("-10", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
         }
+    }
+
+    @Test
+    fun `given a fiat amount with more than two decimals when the fee is calculated then it is rejected`() {
+        assertThrows<InvalidAmountPrecisionException> {
+            calculator.calculate(transaction("10.005", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+        }
+    }
+
+    @Test
+    fun `given trailing zeros beyond the allowed decimals when the fee is calculated then it is accepted`() {
+        val result = calculator.calculate(transaction("10.500", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+
+        assertEquals(BigDecimal("0.02"), result.fee)
     }
 
     @Test
