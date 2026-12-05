@@ -21,6 +21,7 @@ The planned features, with user stories and acceptance criteria, are in [docs/](
 - PostgreSQL 17 (Docker), Liquibase, Spring Data JPA
 - Restate (workflow engine, server in Docker, Kotlin SDK)
 - springdoc-openapi (Swagger UI) for API documentation
+- Micrometer Tracing (Brave) for trace and span IDs in the logs
 - ktlint for code style
 
 ## Architecture
@@ -62,6 +63,10 @@ Stop the containers:
 ```bash
 docker compose down
 ```
+
+## Logging
+
+Every log line written while handling a request carries the trace ID and span ID, for example `[663f1c2a9b7d4e10a1b2c3d4e5f60718,a1b2c3d4e5f60718] Calculating fee for transaction txn_001`. A request without a `traceparent` header gets a new trace; one with it continues that trace. Sampling is 100% (`management.tracing.sampling.probability`).
 
 ## API documentation
 
