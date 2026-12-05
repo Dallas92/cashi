@@ -14,6 +14,8 @@ Each feature is written as a business user story with acceptance criteria, in th
 | 08 | [More transaction types](08-more-transaction-types.md) | `feature/more-transaction-types` | 06 |
 | 09 | [README and architecture docs](09-readme-docs.md) | `feature/readme-docs` | all |
 
+The original challenge text is in [challenge-requirements.md](challenge-requirements.md).
+
 ## Assumptions
 
 - The "charge" step is simulated. There is no real payment system in the challenge.
