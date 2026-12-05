@@ -32,8 +32,20 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - No rollback lines
 - Don't create tables before they are needed
 
+## Code layout
+
+- Base package `com.cashi.feew`
+- One class, interface or enum per file
+- `model`: data classes and enums
+- `service`: business logic, class names end with `Service`
+- `exception`: custom exceptions
+- `fee`: the `FeeRule` interface and its implementations; each transaction type gets its own rule file
+- Tests mirror the main package structure
+- Test helpers take `assetType` and `type` explicitly, with no default values
+
 ## Conventions
 
 - No unnecessary comments in code or config (the explanatory comments in `pom.xml` are intentional)
-- Commit only when asked
+- Commit and push only on `feature/...` branches; never push to `main` and never force push
+- Merge PRs only when asked
 - Branch names: `feature/<feature-name>` (for example `feature/fee-calculation`); never work directly on `main`
