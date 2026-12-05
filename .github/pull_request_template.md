@@ -29,6 +29,7 @@
 ## Checklist
 
 - [ ] Tests added or updated, and `./mvnw test` passes
-- [ ] Docs updated if behaviour changed
+- [ ] Docs updated if behaviour changed, and the story was changed before the code
+- [ ] Every new or changed acceptance criterion has a test (or is named as checked by hand)
 - [ ] Liquibase migration included if the schema changed
 - [ ] No unnecessary comments

@@ -57,6 +57,11 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - Tests mirror the main package structure
 - Test helpers take `assetType` and `type` explicitly, with no default values
 
+## Spec first
+
+- Change the story in `docs/features/` before the code: a new or changed behaviour starts as a new or changed acceptance criterion
+- Every acceptance criterion needs an automated test: a Cucumber scenario for behaviour seen through the API, a unit or `@DataJpaTest` test for the rest; a criterion that only a real Restate can check (a crash and resume, a retry of the charge) is checked by hand against Docker Compose and named as such in the PR
+
 ## Conventions
 
 - Credentials in the application and Docker Compose configuration are always placeholders with a default (the test configuration uses plain values), for example `${DB_PASSWORD:password}` (`${DB_PASSWORD:-password}` in `docker-compose.yml`), never bare values
