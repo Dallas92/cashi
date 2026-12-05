@@ -10,7 +10,7 @@ As a **developer**, I want a Restate server running locally and our Kotlin servi
 
 - Given Docker Desktop is running, when I run `docker compose up -d`, then both Postgres and the Restate server start.
 - Given the application is running, when I register it with Restate, then Restate lists the service and its handlers.
-- Given a simple test handler, when I call it through Restate, then I get a response.
+- Given the fee workflow (feature 05), when I call it through Restate, then I get a response.
 - Given the setup steps in the documentation, when a new developer follows them, then they reach the same working state.
 
 ## Notes
