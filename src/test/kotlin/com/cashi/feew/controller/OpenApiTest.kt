@@ -50,7 +50,7 @@ class OpenApiTest {
     }
 
     @Test
-    fun `given the app when api docs are requested then basic authentication is documented and the docs need no login`() {
+    fun `given the app when api docs are requested then basic auth is documented and the docs need no login`() {
         mockMvc
             .perform(get("/v3/api-docs"))
             .andExpect(status().isOk)
