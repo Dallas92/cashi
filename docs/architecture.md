@@ -135,6 +135,7 @@ flowchart TB
 | Language and framework | Kotlin, Spring Boot 4, Java 21 |
 | Build | Maven (wrapper) |
 | Database | PostgreSQL 17 in Docker Compose; Liquibase migrations; Spring Data JPA |
+| Logging and tracing | Micrometer Tracing (Brave); trace ID and span ID in every log line |
 | Workflow engine | Restate 1.8 server in Docker Compose; Restate Kotlin SDK |
 | API documentation | springdoc-openapi (Swagger UI at `/swagger-ui.html`) |
 | Tests | JUnit 5, `@WebMvcTest`, `@DataJpaTest` on in-memory H2 |
