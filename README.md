@@ -67,7 +67,7 @@ docker compose down
 
 With the application running, Swagger UI is at http://localhost:8080/swagger-ui.html and the OpenAPI spec at http://localhost:8080/v3/api-docs.
 
-Swagger is enabled by default and disabled in production: the `prod` profile (`SPRING_PROFILES_ACTIVE=prod`) turns it off, and `SWAGGER_ENABLED=false` turns it off in any environment. When disabled, `/swagger-ui.html` and `/v3/api-docs` return 404.
+Swagger is enabled by default. Set `SWAGGER_ENABLED=false` (for example in production) to turn it off; then `/swagger-ui.html` and `/v3/api-docs` return 404.
 
 ## Project structure
 
