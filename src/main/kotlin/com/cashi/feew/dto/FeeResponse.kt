@@ -1,5 +1,6 @@
 package com.cashi.feew.dto
 
+import com.cashi.feew.model.Asset
 import com.cashi.feew.model.AssetType
 import com.cashi.feew.model.FeeCalculation
 import com.cashi.feew.model.FeeConstants
@@ -16,7 +17,7 @@ import java.time.format.DateTimeFormatter
 data class FeeResponse(
     val transactionId: String,
     val amount: BigDecimal,
-    val asset: String,
+    val asset: Asset,
     val assetType: AssetType,
     val type: TransactionType,
     val fee: BigDecimal,

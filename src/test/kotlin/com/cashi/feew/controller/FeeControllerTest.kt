@@ -96,10 +96,37 @@ class FeeControllerTest {
     }
 
     @Test
-    fun `given a blank asset when posted then 400 names the asset field`() {
-        postFee(request(asset = "\" \""))
+    fun `given an unknown asset when posted then 400 is returned`() {
+        postFee(request(asset = "\"XYZ\""))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.error").value("MALFORMED_REQUEST"))
+    }
+
+    @Test
+    fun `given a lowercase asset when posted then 400 is returned`() {
+        postFee(request(asset = "\"usd\"")).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `given a missing asset when posted then 400 names the asset field`() {
+        postFee("""{"transaction_id": "txn_001", "amount": 1000, "asset_type": "FIAT", "type": "Mobile Top Up"}""")
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.details[0].field").value("asset"))
+    }
+
+    @Test
+    fun `given an asset that does not match the asset type when posted then 400 names the asset type field`() {
+        postFee(request(asset = "\"BTC\""))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.details[0].field").value("asset_type"))
+    }
+
+    @Test
+    fun `given a euro amount when posted then the euro asset is returned`() {
+        postFee(request(asset = "\"EUR\""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.asset").value("EUR"))
     }
 
     @Test

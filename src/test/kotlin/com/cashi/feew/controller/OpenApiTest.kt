@@ -60,6 +60,7 @@ class OpenApiTest {
         mockMvc
             .perform(get("/v3/api-docs"))
             .andExpect(jsonPath("$.components.schemas.FeeRequest.properties.asset_type.enum[0]").value("FIAT"))
+            .andExpect(jsonPath("$.components.schemas.FeeRequest.properties.asset.enum[0]").value("USD"))
             .andExpect(jsonPath("$.components.schemas.FeeRequest.properties.type.enum[0]").value("Mobile Top Up"))
             .andExpect(
                 jsonPath("$.components.schemas.FeeResponse.properties.state.enum[0]").value("SETTLED - PENDING FEE"),

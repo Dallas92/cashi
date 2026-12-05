@@ -1,5 +1,6 @@
 package com.cashi.feew.dto
 
+import com.cashi.feew.model.Asset
 import com.cashi.feew.model.AssetType
 import com.cashi.feew.model.FeeTransaction
 import com.cashi.feew.model.TransactionType
@@ -19,8 +20,8 @@ data class FeeRequest(
     @field:NotNull
     @field:Positive
     val amount: BigDecimal?,
-    @field:NotBlank
-    val asset: String?,
+    @field:NotNull
+    val asset: Asset?,
     @field:NotNull
     val assetType: AssetType?,
     @field:NotNull
