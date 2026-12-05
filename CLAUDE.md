@@ -57,7 +57,7 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 
 ## Conventions
 
-- Credentials in configuration files are always placeholders with a default, for example `${DB_PASSWORD:password}` (`${DB_PASSWORD:-password}` in `docker-compose.yml`), never bare values
+- Credentials in the application and Docker Compose configuration are always placeholders with a default (the test configuration uses plain values), for example `${DB_PASSWORD:password}` (`${DB_PASSWORD:-password}` in `docker-compose.yml`), never bare values
 - No unnecessary comments in code or config (the explanatory comments in `pom.xml` are intentional)
 - Commit and push only on `feature/...` branches; never push to `main` and never force push
 - Merge PRs only when asked, and always squash merge (`gh pr merge --squash`) so each PR is one commit on `main`
