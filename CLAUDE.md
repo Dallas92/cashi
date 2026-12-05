@@ -31,6 +31,7 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - Each file starts with `--liquibase formatted sql`, then `--changeset daulet.bulegenov:00N-description`
 - No rollback lines
 - Don't create tables before they are needed
+- Database tests use `@DataJpaTest` with `@AutoConfigureTestDatabase(replace = NONE)` against the compose Postgres, so they roll back and leave no rows; tests that really commit must clean up after themselves
 
 ## Code layout
 
@@ -42,6 +43,8 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - `controller`: REST controllers, the global exception handler, and one `...Api` interface per controller that holds the mappings and Swagger annotations
 - `dto`: request, response and error payload classes; snake_case JSON names come from `@JsonNaming` on the DTOs; enums with display names use `@JsonValue` and are matched strictly (unknown value is a 400)
 - `config`: Spring configuration classes
+- `entity`: JPA entities, one per table
+- `repository`: Spring Data repositories
 - `fee`: the `FeeRule` interface and its implementations; each transaction type gets its own rule file
 - Tests mirror the main package structure
 - Test helpers take `assetType` and `type` explicitly, with no default values

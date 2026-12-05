@@ -9,7 +9,7 @@ Challenge requirements: [docs/challenge-requirements.md](docs/challenge-requirem
 | Area | State |
 |------|-------|
 | Fee calculation (Mobile Top Up, 0.15%) | Done |
-| Database and Liquibase migrations | Schema only, no tables yet |
+| Database and Liquibase migrations | Done: `feew.fee_transactions` table, entity, repository and service. The endpoint does not store results yet |
 | REST endpoint `POST /transaction/fee` | Done: validation and error handling, calculates the fee without storing it |
 | Restate workflow | Planned |
 
@@ -64,6 +64,7 @@ Base package `com.cashi.feew`:
 - `fee`: fee rules, one per transaction type
 - `exception`: custom exceptions
 - `controller`, `dto`, `config`: REST layer, payload classes and Spring configuration
+- `entity`, `repository`: JPA persistence
 
 Database migrations are Liquibase formatted SQL files in `src/main/resources/db/changelog/changes/`.
 
