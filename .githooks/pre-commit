@@ -1,0 +1,6 @@
+#!/bin/sh
+staged=$(git diff --cached --name-only --diff-filter=ACM -- '*.kt' '*.kts')
+[ -z "$staged" ] && exit 0
+
+./mvnw -q ktlint:format || exit 1
+echo "$staged" | xargs git add

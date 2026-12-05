@@ -67,4 +67,22 @@ Questions? Please reach out to hoos@alsoug.com
 
 ---
 
+## Development
+
+### Code style
+
+Kotlin code is checked and formatted with [ktlint](https://pinterest.github.io/ktlint/), configured in `.editorconfig`.
+
+- Format all code: `./mvnw ktlint:format`
+- Check only: `./mvnw ktlint:check` (also runs as part of `./mvnw verify`)
+- Format automatically on every commit: run this once after cloning
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hook in `.githooks/pre-commit` formats the staged Kotlin files and adds them back to the commit.
+
+---
+
 <!-- The sections below (architecture, setup, execution) will be filled in as the application is built. -->
