@@ -3,8 +3,6 @@
 - [requirements.md](requirements.md): the original requirements
 - [architecture.md](architecture.md): components, request flow, data model and code layout
 - [features/](#features): one user story per feature, with acceptance criteria
-- [testing.md](testing.md): the test layers, what the stand-ins hide and what is only checked by hand
-- [limitations.md](limitations.md): what the service does not do yet and what to change before real use
 
 ## Features
 
@@ -30,4 +28,4 @@ Each feature is written as a business user story with acceptance criteria, in th
 
 ## Story format
 
-Each story reads "As a ..., I want ..., so that ...". Acceptance criteria use Given / When / Then, so they became the Cucumber scenarios described in [testing.md](testing.md).
+Each story reads "As a ..., I want ..., so that ...". Acceptance criteria use Given / When / Then, so they became Cucumber scenarios.
