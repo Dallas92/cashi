@@ -4,7 +4,7 @@
 
 ## Related feature
 
-<!-- Link the story in docs/, for example docs/01-fee-calculation.md -->
+<!-- Link the story in docs/features/, for example docs/features/01-fee-calculation.md -->
 
 ## Type of change
 
