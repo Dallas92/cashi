@@ -45,14 +45,35 @@ class OpenApiTest {
             .perform(get("/v3/api-docs"))
             .andExpect(jsonPath("$.paths['/transaction/fee'].post.responses['200']").exists())
             .andExpect(jsonPath("$.paths['/transaction/fee'].post.responses['400']").exists())
-            .andExpect(jsonPath("$.paths['/transaction/fee'].post.responses['422']").exists())
     }
 
     @Test
     fun `given the app when api docs are requested then fields use snake case`() {
         mockMvc
             .perform(get("/v3/api-docs"))
-            .andExpect(jsonPath("$.components.schemas.FeeRequest.properties.transaction_id.example").value("txn_001"))
+            .andExpect(jsonPath("$.components.schemas.FeeRequest.properties.transaction_id").exists())
             .andExpect(jsonPath("$.components.schemas.FeeResponse.properties.created_at").exists())
+    }
+
+    @Test
+    fun `given the app when api docs are requested then enum fields list their allowed values`() {
+        mockMvc
+            .perform(get("/v3/api-docs"))
+            .andExpect(jsonPath("$.components.schemas.FeeRequest.properties.asset_type.enum[0]").value("FIAT"))
+            .andExpect(jsonPath("$.components.schemas.FeeRequest.properties.type.enum[0]").value("Mobile Top Up"))
+            .andExpect(
+                jsonPath("$.components.schemas.FeeResponse.properties.state.enum[0]").value("SETTLED - PENDING FEE"),
+            )
+    }
+
+    @Test
+    fun `given the app when api docs are requested then the endpoint has request and response examples`() {
+        mockMvc
+            .perform(get("/v3/api-docs"))
+            .andExpect(
+                jsonPath("$.paths['/transaction/fee'].post.requestBody.content['application/json'].examples").exists(),
+            ).andExpect(
+                jsonPath("$.paths['/transaction/fee'].post.responses['200'].content['*/*'].examples").exists(),
+            )
     }
 }

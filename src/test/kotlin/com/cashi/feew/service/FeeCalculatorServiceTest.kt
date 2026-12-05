@@ -107,14 +107,4 @@ class FeeCalculatorServiceTest {
             emptyCalculator.calculate(transaction("1000", AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
         }
     }
-
-    @Test
-    fun `given a display name when mapped to a type then it matches ignoring case and spaces`() {
-        assertEquals(TransactionType.MOBILE_TOP_UP, TransactionType.fromDisplayName(" mobile top up "))
-    }
-
-    @Test
-    fun `given an unknown display name when mapped to a type then it is rejected`() {
-        assertThrows<UnsupportedTransactionTypeException> { TransactionType.fromDisplayName("Wire Transfer") }
-    }
 }

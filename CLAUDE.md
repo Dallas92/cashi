@@ -39,8 +39,8 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 - `model`: data classes and enums
 - `service`: business logic, class names end with `Service`
 - `exception`: custom exceptions
-- `controller`: REST controllers and the global exception handler
-- `dto`: request, response and error payload classes; snake_case JSON names come from `@JsonNaming` on the DTOs
+- `controller`: REST controllers, the global exception handler, and one `...Api` interface per controller that holds the mappings and Swagger annotations
+- `dto`: request, response and error payload classes; snake_case JSON names come from `@JsonNaming` on the DTOs; enums with display names use `@JsonValue` and are matched strictly (unknown value is a 400)
 - `config`: Spring configuration classes
 - `fee`: the `FeeRule` interface and its implementations; each transaction type gets its own rule file
 - Tests mirror the main package structure

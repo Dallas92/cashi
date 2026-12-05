@@ -12,15 +12,14 @@ As an **API client**, I want a clear `POST /transaction/fee` endpoint with a doc
 - Given a request with a missing or blank field, when it is posted, then the response is 400 and names the invalid field.
 - Given a zero or negative `amount`, when it is posted, then the response is 400.
 - Given an `amount` with more decimals than the asset type allows (2, for both FIAT and CRYPTO), when it is posted, then the response is 400.
-- Given an unknown `asset_type` or malformed JSON, when it is posted, then the response is 400.
-- Given an unsupported `type`, when it is posted, then the response is 422 with a clear message.
+- Given an unknown `asset_type` or `type`, or malformed JSON, when it is posted, then the response is 400.
 - Field names use snake_case in JSON, set with `@JsonNaming` on the request and response DTOs.
 
 ## Format
 
 - `amount` and `fee` always have 2 decimals for both FIAT and CRYPTO, for example `1000.00` and `1.50`. They are written in plain notation, never as `1E-8`.
 - `created_at` is a UTC timestamp formatted like the challenge sample, for example `2023-08-30 15:42:17.610059`.
-- `state` is `SETTLED - PENDING FEE` for now.
+- `asset_type`, `type` and `state` are enums with strict values: `FIAT` or `CRYPTO`, `Mobile Top Up`, and `SETTLED - PENDING FEE` for now. Matching is exact, including case.
 
 Errors have this shape:
 
@@ -35,11 +34,11 @@ Errors have this shape:
 | Status | `error` | When |
 |--------|---------|------|
 | 400 | `VALIDATION_ERROR` | A field is missing, blank or invalid, or the amount has too many decimals |
-| 400 | `MALFORMED_REQUEST` | The body is missing, not JSON, or has an invalid value such as an unknown `asset_type` |
-| 422 | `UNSUPPORTED_TRANSACTION_TYPE` | `type` is not a known transaction type |
+| 400 | `MALFORMED_REQUEST` | The body is missing, not JSON, or has an invalid enum value such as an unknown `asset_type` or `type` |
+| 422 | `UNSUPPORTED_TRANSACTION_TYPE` | Defensive only: a known `type` has no fee rule configured. Not reachable through the API while every type has a rule |
 
 ## Notes
 
-- Code lives in `controller` (`FeeController`, `GlobalExceptionHandler`), `dto` (request, response and error classes) and `config` (`ClockConfig`).
+- Code lives in `controller` (`FeeApi` holds the endpoint mapping and all Swagger annotations, `FeeController` implements it, plus `GlobalExceptionHandler`), `dto` (request, response and error classes) and `config` (`ClockConfig`).
 - Until feature 06, the endpoint calls `FeeCalculatorService` directly. It does not store anything, and the workflow replaces that call later.
 - The tests are `@WebMvcTest` tests, so they do not need the database.
