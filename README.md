@@ -123,6 +123,9 @@ Ports: application 8080, Restate ingress 8081, Restate admin 9070, the applicati
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/cashi`, `user`, `password` | Database connection |
 | `API_USERNAME`, `API_PASSWORD` | `fee-client`, `fee-secret` | Credentials callers must send |
 | `RESTATE_INGRESS_URL` | `http://localhost:8081` | Where the app starts workflows |
+| `RESTATE_SDK_PORT` | `9080` | Port of the app's Restate endpoint |
+| `RESTATE_ADMIN_URL` | `http://localhost:9070` | Restate admin API used to register the app |
+| `RESTATE_SERVICE_URI` | `http://host.docker.internal:9080` | Address Restate uses to reach the app's endpoint |
 | `LOG_LEVEL`, `APP_LOG_LEVEL` | `INFO`, `INFO` | Log level for everything, and for the application's own `com.cashi.feew` packages |
 | `FEE_WORKFLOW_TIMEOUT` | `10s` | How long a request waits for the workflow before answering 503 |
 | `SWAGGER_ENABLED` | `true` | Set to `false` to turn off Swagger UI and the OpenAPI spec |

@@ -30,6 +30,13 @@ spring:
 restate:
   client:
     base-uri: ${RESTATE_INGRESS_URL:http://localhost:8081}
+  sdk:
+    http:
+      port: ${RESTATE_SDK_PORT:9080}
+  registration:
+    enabled: true
+    admin-url: ${RESTATE_ADMIN_URL:http://localhost:9070}
+    service-uri: ${RESTATE_SERVICE_URI:http://host.docker.internal:9080}
 
 fee:
   workflow:
