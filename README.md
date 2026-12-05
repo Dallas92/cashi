@@ -45,7 +45,7 @@ Run the application (Restate must be running for `POST /transaction/fee`; the Re
 ./mvnw spring-boot:run
 ```
 
-Run the tests (no database needed, they use an in-memory H2 database):
+Run the tests (no database or Restate needed: they use an in-memory H2 database and a stand-in for the workflow). They include the Cucumber scenarios in `src/test/resources/features`, written as readable Given / When / Then steps:
 
 ```bash
 ./mvnw test
