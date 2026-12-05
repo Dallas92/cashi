@@ -182,7 +182,6 @@ Every log line written while handling a request carries the trace ID and span ID
 - **Restate SDK on Spring Boot 4.** The workflow uses the SDK's reflection style (no `ctx` parameter), `@Serializable` workflow classes with kotlinx.serialization, and Jackson 2 `databind`, which the SDK still needs next to Spring Boot 4's Jackson 3.
 - **Basic authentication with fixed credentials.** Enough for service-to-service calls. The values come from placeholders, but the defaults are public, so real use needs real values (and HTTPS), or a different mechanism.
 - **Tests use H2, and the BDD scenarios use a stand-in workflow.** The test suite runs anywhere without Docker. The cost is that Restate's durability (resume after a crash, retry of a failed charge) is not covered by an automated test; the real round trip was checked by hand against Docker Compose.
-- **The trace ID is not passed to Restate.** The workflow's own log lines (such as the charge) show a different trace ID than the request.
 - **Database data is temporary.** PostgreSQL runs with in-memory storage, so every `docker compose up` starts empty.
 
 ## How AI was used
