@@ -6,15 +6,14 @@
 
 ## Features
 
-Each feature is written as a business user story with acceptance criteria, in the order they were built. One feature is one `feature/<name>` branch and one pull request. All five features are built; the stories were updated afterwards where later work changed them (for example 409 conflicts, the amount limit and the stored-result lookup).
+Each feature is written as a business user story with acceptance criteria, in the order they were built. One feature is one `feature/<name>` branch and one pull request. All four features are built; the stories were updated afterwards where later work changed them (for example 409 conflicts, the amount limit and the stored-result lookup).
 
 | # | Feature | Branch | Depends on |
 |---|---------|--------|------------|
 | 01 | [Fee calculation](features/01-fee-calculation.md) | `feature/fee-calculation`, `feature/more-transaction-types` | none |
 | 02 | [API contract](features/02-api-contract.md) | `feature/api-contract` | none |
 | 03 | [Persistence](features/03-persistence.md) | `feature/persistence` | 02 |
-| 04 | [Restate setup](features/04-restate-setup.md) | `feature/restate-setup` | none |
-| 05 | [Fee processing](features/05-fee-processing.md) | `feature/fee-workflow`, `feature/api-workflow-integration` | 01, 02, 03, 04 |
+| 04 | [Fee processing](features/04-fee-processing.md) | `feature/fee-workflow`, `feature/api-workflow-integration` | 01, 02, 03 |
 
 ## Assumptions
 
