@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 @ActiveProfiles("test")
 class RestateEndpointTest {
     @Test
-    fun `given the app is running when restate asks for the manifest then both services are listed`() {
+    fun `given the app is running when restate asks for the manifest then the fee workflow is listed`() {
         val request =
             HttpRequest
                 .newBuilder(URI.create("http://localhost:19080/discover"))
@@ -24,8 +24,6 @@ class RestateEndpointTest {
         val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
 
         assertEquals(200, response.statusCode())
-        assertTrue(response.body().contains("PingService"), response.body())
-        assertTrue(response.body().contains("ping"), response.body())
         assertTrue(response.body().contains("FeeWorkflow"), response.body())
     }
 }
