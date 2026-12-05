@@ -19,4 +19,8 @@ As a **finance operator**, I want fee processing to run as a durable workflow th
 - Steps are durable Restate actions, so each completed step is not repeated.
 - The charge step is simulated (see the assumptions in the docs index).
 - The workflow key is the `transaction_id`.
-- The states used and their transitions will be documented here once decided. The challenge only shows `SETTLED - PENDING FEE`.
+- The only state is `SETTLED - PENDING FEE`, the one the challenge shows; the workflow returns it after the fee is recorded.
+- Steps, each a Restate `runBlock` recorded in the journal: `calculate` (validation errors become terminal 400 errors, so nothing is charged and Restate does not retry), `charge` (simulated, returns `charge_<transaction_id>`), `record` (stores the row; recording an existing `transaction_id` keeps the first row).
+- Calling `run` again for a key that already ran returns 409 from Restate. Callers get the stored result with `attach` (`/restate/workflow/FeeWorkflow/<key>/attach`). Feature 06 does this.
+- Restate keeps a finished workflow for 24 hours by default; after that the same `transaction_id` would run again and charge again, although `record` still keeps the first row.
+- Workflow input and output are `@Serializable` classes in the `restate` package; `BigDecimal` and `Instant` travel as strings.

@@ -66,6 +66,12 @@
             <version>${restate.version}</version>
         </dependency>
 
+        <!-- Restate stores workflow inputs and step results as JSON through kotlinx.serialization -->
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-serialization-json</artifactId>
+        </dependency>
+
         <!-- The Restate SDK still uses Jackson 2, which Spring Boot 4 no longer brings (it uses Jackson 3) -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
@@ -162,6 +168,7 @@
                     <compilerPlugins>
                         <plugin>spring</plugin>
                         <plugin>jpa</plugin>
+                        <plugin>kotlinx-serialization</plugin>
                     </compilerPlugins>
                 </configuration>
                 <dependencies>
@@ -173,6 +180,11 @@
                     <dependency>
                         <groupId>org.jetbrains.kotlin</groupId>
                         <artifactId>kotlin-maven-noarg</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-serialization</artifactId>
                         <version>${kotlin.version}</version>
                     </dependency>
                 </dependencies>

@@ -11,7 +11,7 @@ Challenge requirements: [docs/challenge-requirements.md](docs/challenge-requirem
 | Fee calculation (Mobile Top Up, 0.15%) | Done |
 | Database and Liquibase migrations | Done: `feew.fee_transactions` table, entity, repository and service. The endpoint does not store results yet |
 | REST endpoint `POST /transaction/fee` | Done: validation and error handling, calculates the fee without storing it |
-| Restate setup | Done: Restate server in Docker Compose, the app serves a test `PingService` and registers itself. The fee workflow is planned |
+| Restate setup | Done: Restate server in Docker Compose, the app serves a test `PingService` and registers itself. `FeeWorkflow` calculates, charges (simulated) and records a fee as durable steps. The endpoint does not call it yet |
 
 The planned features, with user stories and acceptance criteria, are in [docs/](docs/README.md).
 
@@ -54,6 +54,14 @@ On startup the app registers itself with Restate (admin API on port 9070, the ap
 
 ```bash
 curl -X POST localhost:8081/PingService/ping
+```
+
+To run the fee workflow directly (the key in the path is the `transaction_id`; a second `run` for the same key returns 409, fetch the stored result with `attach`):
+
+```bash
+curl -X POST localhost:8081/FeeWorkflow/txn_001/run -H 'content-type: application/json' \
+  -d '{"transactionId":"txn_001","amount":"1000","asset":"USD","assetType":"FIAT","type":"MOBILE_TOP_UP"}'
+curl localhost:8081/restate/workflow/FeeWorkflow/txn_001/attach
 ```
 
 If Restate is not running the app still starts and logs a warning; set `restate.registration.enabled=false` to skip registration.

@@ -16,3 +16,4 @@ As an **API client**, I want `POST /transaction/fee` to run the fee workflow and
 ## Notes
 
 - The controller calls the workflow through the Restate client and maps its result to the response model from feature 02.
+- If `run` answers 409 (the key already ran), the controller attaches to the existing workflow and returns its result.
