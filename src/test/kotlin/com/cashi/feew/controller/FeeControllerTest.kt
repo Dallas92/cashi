@@ -170,9 +170,9 @@ class FeeControllerTest {
 
     @Test
     fun `given the documented example request when posted then the response equals the documented example`() {
-        postFee(FeeApiExamples.REQUEST)
+        postFee(FeeApi.REQUEST_EXAMPLE)
             .andExpect(status().isOk)
-            .andExpect(content().json(FeeApiExamples.RESPONSE, true))
+            .andExpect(content().json(FeeApi.RESPONSE_EXAMPLE, true))
     }
 
     @Test
