@@ -2,6 +2,7 @@ package com.cashi.feew.controller
 
 import com.cashi.feew.dto.ErrorDetail
 import com.cashi.feew.dto.ErrorResponse
+import com.cashi.feew.exception.AssetTypeMismatchException
 import com.cashi.feew.exception.InvalidAmountException
 import com.cashi.feew.exception.InvalidAmountPrecisionException
 import com.cashi.feew.exception.UnsupportedTransactionTypeException
@@ -30,6 +31,21 @@ class GlobalExceptionHandler {
                 VALIDATION_ERROR,
                 "Request validation failed",
                 listOf(ErrorDetail("amount", ex.message ?: "")),
+            ),
+        )
+
+    @ExceptionHandler(AssetTypeMismatchException::class)
+    fun handleAssetTypeMismatch(ex: AssetTypeMismatchException): ResponseEntity<ErrorResponse> =
+        ResponseEntity.badRequest().body(
+            ErrorResponse(
+                VALIDATION_ERROR,
+                "Request validation failed",
+                listOf(
+                    ErrorDetail(
+                        "asset_type",
+                        ex.message ?: "",
+                    ),
+                ),
             ),
         )
 
