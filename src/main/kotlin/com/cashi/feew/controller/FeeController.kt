@@ -2,8 +2,8 @@ package com.cashi.feew.controller
 
 import com.cashi.feew.dto.FeeRequest
 import com.cashi.feew.dto.FeeResponse
-import com.cashi.feew.model.TransactionState
 import com.cashi.feew.service.FeeCalculatorService
+import com.cashi.feew.service.FeeWorkflowService
 import org.slf4j.LoggerFactory
 import org.springframework.web.bind.annotation.RestController
 
@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class FeeController(
     private val feeCalculatorService: FeeCalculatorService,
+    private val feeWorkflowService: FeeWorkflowService,
 ) : FeeApi {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -21,8 +22,13 @@ class FeeController(
             transaction.transactionId,
             transaction.type.displayName,
         )
-        val calculation = feeCalculatorService.calculate(transaction)
-        log.info("Calculated fee {} for transaction {}", calculation.fee, transaction.transactionId)
-        return FeeResponse.of(transaction, calculation, TransactionState.SETTLED_PENDING_FEE)
+        feeCalculatorService.validate(transaction)
+        val result = feeWorkflowService.process(transaction)
+        log.info("Fee {} charged and recorded for transaction {}", result.calculation.fee, transaction.transactionId)
+        return FeeResponse.of(
+            result.transaction.toFeeTransaction(),
+            result.calculation.toFeeCalculation(),
+            result.state,
+        )
     }
 }

@@ -66,6 +66,12 @@
             <version>${restate.version}</version>
         </dependency>
 
+        <!-- Coroutines: the blocking controller waits for the Restate client, which is written with suspend functions -->
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-core</artifactId>
+        </dependency>
+
         <!-- Restate stores workflow inputs and step results as JSON through kotlinx.serialization -->
         <dependency>
             <groupId>org.jetbrains.kotlinx</groupId>

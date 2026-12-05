@@ -1,7 +1,11 @@
 package com.cashi.feew.controller
 
+import com.cashi.feew.exception.FeeWorkflowFailedException
+import com.cashi.feew.exception.FeeWorkflowUnavailableException
 import com.cashi.feew.fee.MobileTopUpFeeRule
+import com.cashi.feew.service.FakeFeeWorkflowService
 import com.cashi.feew.service.FeeCalculatorService
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -22,10 +26,16 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.stream.Stream
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @WebMvcTest(FeeController::class)
-@Import(FeeCalculatorService::class, MobileTopUpFeeRule::class, FeeControllerTest.FixedClockConfig::class)
+@Import(
+    FeeCalculatorService::class,
+    MobileTopUpFeeRule::class,
+    FakeFeeWorkflowConfig::class,
+    FeeControllerTest.FixedClockConfig::class,
+)
 class FeeControllerTest {
     @TestConfiguration
     class FixedClockConfig {
@@ -35,6 +45,12 @@ class FeeControllerTest {
 
     @Autowired
     private lateinit var mockMvc: MockMvc
+
+    @Autowired
+    private lateinit var workflow: FakeFeeWorkflowService
+
+    @BeforeEach
+    fun resetWorkflow() = workflow.reset()
 
     private fun postFee(body: String) =
         mockMvc.perform(post("/transaction/fee").contentType(MediaType.APPLICATION_JSON).content(body))
@@ -60,6 +76,39 @@ class FeeControllerTest {
         postFee(FeeApi.REQUEST_EXAMPLE)
             .andExpect(status().isOk)
             .andExpect(content().json(FeeApi.RESPONSE_EXAMPLE, true))
+    }
+
+    @Test
+    fun `given the workflow is unavailable when a request is posted then 503 workflow unavailable`() {
+        workflow.failure = FeeWorkflowUnavailableException("down", RuntimeException("connection refused"))
+
+        postFee(request())
+            .andExpect(status().isServiceUnavailable)
+            .andExpect(jsonPath("$.error").value("WORKFLOW_UNAVAILABLE"))
+    }
+
+    @Test
+    fun `given the workflow fails when a request is posted then 500 workflow failed`() {
+        workflow.failure = FeeWorkflowFailedException("failed", RuntimeException("terminal"))
+
+        postFee(request())
+            .andExpect(status().isInternalServerError)
+            .andExpect(jsonPath("$.error").value("WORKFLOW_FAILED"))
+    }
+
+    @Test
+    fun `given an invalid request when posted then the workflow is not started`() {
+        postFee(request(amount = "-5")).andExpect(status().isBadRequest)
+        postFee(request(type = "Wire Transfer")).andExpect(status().isBadRequest)
+
+        assertEquals(0, workflow.calls)
+    }
+
+    @Test
+    fun `given a valid request when posted then the workflow is started once`() {
+        postFee(request()).andExpect(status().isOk)
+
+        assertEquals(1, workflow.calls)
     }
 
     @ParameterizedTest(name = "{0} {1} amount {2} returns amount {3} and fee {4} with two decimals")

@@ -9,9 +9,9 @@ Challenge requirements: [docs/challenge-requirements.md](docs/challenge-requirem
 | Area | State |
 |------|-------|
 | Fee calculation (Mobile Top Up, 0.15%) | Done |
-| Database and Liquibase migrations | Done: `feew.fee_transactions` table, entity, repository and service. The endpoint does not store results yet |
-| REST endpoint `POST /transaction/fee` | Done: validation and error handling, calculates the fee without storing it |
-| Restate setup | Done: Restate server in Docker Compose, the app serves a test `PingService` and registers itself. `FeeWorkflow` calculates, charges (simulated) and records a fee as durable steps. The endpoint does not call it yet |
+| Database and Liquibase migrations | Done: `feew.fee_transactions` table, entity, repository and service |
+| REST endpoint `POST /transaction/fee` | Done: validates the request, runs the fee workflow and returns its result; 503 if Restate is unavailable |
+| Restate setup | Done: Restate server in Docker Compose, the app serves a test `PingService` and registers itself. `FeeWorkflow` calculates, charges (simulated) and records a fee as durable steps |
 
 The planned features, with user stories and acceptance criteria, are in [docs/](docs/README.md).
 
@@ -38,7 +38,7 @@ Start the database and the Restate server (database `cashi`, schema `feew`, user
 docker compose up -d
 ```
 
-Run the application:
+Run the application (Restate must be running for `POST /transaction/fee`; the Restate ingress address is `RESTATE_INGRESS_URL`, default `http://localhost:8081`, and `FEE_WORKFLOW_TIMEOUT`, default `10s`, limits how long a request waits for the workflow):
 
 ```bash
 ./mvnw spring-boot:run

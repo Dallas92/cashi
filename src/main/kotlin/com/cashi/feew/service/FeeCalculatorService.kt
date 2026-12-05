@@ -20,7 +20,7 @@ class FeeCalculatorService(
 ) {
     private val rulesByType: Map<TransactionType, FeeRule> = rules.associateBy { it.type }
 
-    fun calculate(transaction: FeeTransaction): FeeCalculation {
+    fun validate(transaction: FeeTransaction) {
         if (transaction.amount <= BigDecimal.ZERO) throw InvalidAmountException(transaction.amount)
         if (transaction.asset.type != transaction.assetType) {
             throw AssetTypeMismatchException(transaction.asset, transaction.assetType)
@@ -29,10 +29,12 @@ class FeeCalculatorService(
         if (transaction.amount.stripTrailingZeros().scale() > maxDecimals) {
             throw InvalidAmountPrecisionException(transaction.amount, maxDecimals)
         }
-        val rule =
-            rulesByType[transaction.type]
-                ?: throw UnsupportedTransactionTypeException(transaction.type.displayName)
-        val result = rule.calculate(transaction)
+        if (transaction.type !in rulesByType) throw UnsupportedTransactionTypeException(transaction.type.displayName)
+    }
+
+    fun calculate(transaction: FeeTransaction): FeeCalculation {
+        validate(transaction)
+        val result = rulesByType.getValue(transaction.type).calculate(transaction)
         return FeeCalculation(result.fee, result.rate, result.description, clock.instant())
     }
 }
