@@ -15,6 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
@@ -144,6 +145,39 @@ class FeeControllerTest {
         assertEquals(0, workflow.calls)
     }
 
+    @ParameterizedTest(name = "{0} is a conflict")
+    @MethodSource("conflictingRequests")
+    fun `given a transaction id already used with other details when posted then 409 conflict`(
+        case: String,
+        second: String,
+    ) {
+        postFee(request()).andExpect(status().isOk)
+
+        postFee(second)
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.error").value("TRANSACTION_CONFLICT"))
+    }
+
+    @ParameterizedTest(name = "amount {0} repeats the original request")
+    @ValueSource(strings = ["1000", "1000.00", "1000.0"])
+    fun `given the same details written differently when posted again then the original result is returned`(
+        amount: String,
+    ) {
+        val first =
+            postFee(request())
+                .andExpect(status().isOk)
+                .andReturn()
+                .response.contentAsString
+
+        val second =
+            postFee(request(amount = amount))
+                .andExpect(status().isOk)
+                .andReturn()
+                .response.contentAsString
+
+        assertEquals(first, second)
+    }
+
     @Test
     fun `given a valid request when posted then the workflow is started once`() {
         postFee(request()).andExpect(status().isOk)
@@ -248,6 +282,15 @@ class FeeControllerTest {
             )
 
         @JvmStatic
+        fun conflictingRequests(): Stream<Arguments> =
+            Stream.of(
+                Arguments.of("different amount", request(amount = "2000")),
+                Arguments.of("different asset", request(asset = "EUR")),
+                Arguments.of("different asset type", request(asset = "BTC", assetType = "CRYPTO")),
+                Arguments.of("different type", request(type = "Bill Payment")),
+            )
+
+        @JvmStatic
         fun invalidFieldRequests(): Stream<Arguments> =
             Stream.of(
                 Arguments.of(
@@ -273,6 +316,8 @@ class FeeControllerTest {
                     request(amount = "0.00000001", asset = "BTC", assetType = "CRYPTO"),
                     "amount",
                 ),
+                Arguments.of("amount above the maximum", request(amount = "1000000000.01"), "amount"),
+                Arguments.of("amount far above the maximum", request(amount = "99999999999999999999"), "amount"),
                 Arguments.of("crypto asset with fiat type", request(asset = "BTC"), "asset_type"),
                 Arguments.of("fiat asset with crypto type", request(assetType = "CRYPTO"), "asset_type"),
             )

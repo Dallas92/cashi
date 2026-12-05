@@ -3,6 +3,7 @@ package com.cashi.feew.restate
 import com.cashi.feew.entity.FeeTransactionEntity
 import com.cashi.feew.model.Asset
 import com.cashi.feew.model.AssetType
+import com.cashi.feew.model.FeeTransaction
 import com.cashi.feew.model.TransactionState
 import com.cashi.feew.model.TransactionType
 import kotlinx.serialization.json.Json
@@ -10,7 +11,9 @@ import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.Instant
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class FeeWorkflowSerializationTest {
     private val request =
@@ -74,5 +77,17 @@ class FeeWorkflowSerializationTest {
         val json = Json.encodeToString(ExistingFee.serializer(), ExistingFee(null))
 
         assertNull(Json.decodeFromString(ExistingFee.serializer(), json).result)
+    }
+
+    @Test
+    fun `given the same details with a different amount scale when compared then they match`() {
+        val transaction =
+            FeeTransaction("txn_001", BigDecimal("1000"), Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP)
+
+        assertTrue(request.sameDetailsAs(transaction))
+        assertFalse(request.sameDetailsAs(transaction.copy(amount = BigDecimal("1000.01"))))
+        assertFalse(request.sameDetailsAs(transaction.copy(asset = Asset.EUR)))
+        assertFalse(request.sameDetailsAs(transaction.copy(type = TransactionType.BILL_PAYMENT)))
+        assertFalse(request.sameDetailsAs(transaction.copy(transactionId = "txn_002")))
     }
 }

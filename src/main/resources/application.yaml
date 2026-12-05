@@ -48,6 +48,9 @@ management:
       probability: 1.0
 
 logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    com.cashi.feew: ${APP_LOG_LEVEL:INFO}
   pattern:
     correlation: "[%X{traceId:-},%X{spanId:-}] "
   include-application-name: false

@@ -13,6 +13,8 @@ As an **API client**, I want a clear `POST /transaction/fee` endpoint with a doc
 - Given a zero or negative `amount`, when it is posted, then the response is 400.
 - Given an `amount` with more decimals than the asset type allows (2, for both FIAT and CRYPTO), when it is posted, then the response is 400.
 - Given an unknown `asset`, `asset_type` or `type`, or malformed JSON, when it is posted, then the response is 400.
+- Given an `amount` above 1,000,000,000, when it is posted, then the response is 400 and names `amount`, and nothing is processed.
+- Given a `transaction_id` that was already processed, when it is posted again with a different amount, asset, asset type or type, then the response is 409, nothing is charged and the stored result is unchanged. The same details (for example `1000` and `1000.00`) return the stored result.
 - Given an `asset` whose type differs from `asset_type` (for example `BTC` with `FIAT`), when it is posted, then the response is 400 and names `asset_type`.
 - Field names use snake_case in JSON, set with `@JsonNaming` on the request and response DTOs.
 
@@ -39,7 +41,8 @@ Errors have this shape:
 | Status | `error` | When |
 |--------|---------|------|
 | 401 | `UNAUTHORIZED` | The basic authentication credentials are missing or wrong |
-| 400 | `VALIDATION_ERROR` | A field is missing, blank or invalid, the amount has too many decimals, or `asset_type` does not match `asset` |
+| 409 | `TRANSACTION_CONFLICT` | The `transaction_id` was already processed with different details |
+| 400 | `VALIDATION_ERROR` | A field is missing, blank or invalid, the amount has too many decimals or is above 1,000,000,000, or `asset_type` does not match `asset` |
 | 400 | `MALFORMED_REQUEST` | The body is missing, not JSON, or has an invalid enum value such as an unknown `asset`, `asset_type` or `type` |
 | 422 | `UNSUPPORTED_TRANSACTION_TYPE` | Defensive only: a known `type` has no fee rule configured. Not reachable through the API while every type has a rule |
 

@@ -1,5 +1,6 @@
 package com.cashi.feew.service
 
+import com.cashi.feew.exception.AmountTooLargeException
 import com.cashi.feew.exception.AssetTypeMismatchException
 import com.cashi.feew.exception.InvalidAmountException
 import com.cashi.feew.exception.InvalidAmountPrecisionException
@@ -83,6 +84,24 @@ class FeeCalculatorServiceTest {
         assertThrows<InvalidAmountPrecisionException> {
             calculator.calculate(transaction(amount, asset, assetType, TransactionType.MOBILE_TOP_UP))
         }
+    }
+
+    @ParameterizedTest(name = "amount {0} is above the maximum and is rejected")
+    @ValueSource(strings = ["1000000000.01", "1000000001", "99999999999999999999"])
+    fun `given an amount above the maximum when the fee is calculated then it is rejected`(amount: String) {
+        assertThrows<AmountTooLargeException> {
+            calculator.calculate(transaction(amount, Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP))
+        }
+    }
+
+    @Test
+    fun `given the maximum amount when the fee is calculated then it is accepted`() {
+        val result =
+            calculator.calculate(
+                transaction("1000000000", Asset.USD, AssetType.FIAT, TransactionType.MOBILE_TOP_UP),
+            )
+
+        assertEquals(BigDecimal("1500000.00"), result.fee)
     }
 
     @ParameterizedTest(name = "{0} with {1} is rejected")

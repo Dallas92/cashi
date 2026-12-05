@@ -22,6 +22,8 @@ Feature: Request validation
       | -5         | USD   | FIAT       | amount     |
       | 10.005     | USD   | FIAT       | amount     |
       | 0.00000001 | BTC   | CRYPTO     | amount     |
+      | 1000000000.01 | USD | FIAT      | amount     |
+      | 99999999999999999999 | USD | FIAT | amount   |
       | 100        | BTC   | FIAT       | asset_type |
       | 100        | USD   | CRYPTO     | asset_type |
 

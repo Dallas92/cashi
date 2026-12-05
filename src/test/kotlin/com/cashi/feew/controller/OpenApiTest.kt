@@ -61,6 +61,7 @@ class OpenApiTest {
             .andExpect(jsonPath("$.components.securitySchemes.basicAuth.scheme").value("basic"))
             .andExpect(jsonPath("$.security[0].basicAuth").exists())
             .andExpect(jsonPath("$.paths['/transaction/fee'].post.responses['401']").exists())
+            .andExpect(jsonPath("$.paths['/transaction/fee'].post.responses['409']").exists())
     }
 
     @Test
