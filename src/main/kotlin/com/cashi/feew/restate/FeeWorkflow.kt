@@ -1,9 +1,5 @@
 package com.cashi.feew.restate
 
-import com.cashi.feew.exception.AmountTooLargeException
-import com.cashi.feew.exception.AssetTypeMismatchException
-import com.cashi.feew.exception.InvalidAmountException
-import com.cashi.feew.exception.InvalidAmountPrecisionException
 import com.cashi.feew.exception.UnsupportedTransactionTypeException
 import com.cashi.feew.model.TransactionState
 import com.cashi.feew.service.FeeCalculatorService
@@ -38,13 +34,7 @@ class FeeWorkflow(
             runBlock("calculate") {
                 try {
                     FeeCalculationSnapshot.of(calculator.calculate(transaction))
-                } catch (e: InvalidAmountException) {
-                    throw TerminalException(400, e.message)
-                } catch (e: InvalidAmountPrecisionException) {
-                    throw TerminalException(400, e.message)
-                } catch (e: AmountTooLargeException) {
-                    throw TerminalException(400, e.message)
-                } catch (e: AssetTypeMismatchException) {
+                } catch (e: IllegalArgumentException) {
                     throw TerminalException(400, e.message)
                 } catch (e: UnsupportedTransactionTypeException) {
                     throw TerminalException(400, e.message)

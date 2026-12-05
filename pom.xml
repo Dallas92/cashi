@@ -20,6 +20,8 @@
         <kotlin.version>2.4.21</kotlin.version>
         <restate.version>2.11.0</restate.version>
         <cucumber.version>8.1.0</cucumber.version>
+        <springdoc.version>3.2.1</springdoc.version>
+        <ktlint-maven-plugin.version>3.7.1</ktlint-maven-plugin.version>
     </properties>
 
     <dependencyManagement>
@@ -73,7 +75,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.2.1</version>
+            <version>${springdoc.version}</version>
         </dependency>
 
         <!-- ===================== Restate ===================== -->
@@ -245,7 +247,7 @@
             <plugin>
                 <groupId>com.github.gantsign.maven</groupId>
                 <artifactId>ktlint-maven-plugin</artifactId>
-                <version>3.7.1</version>
+                <version>${ktlint-maven-plugin.version}</version>
                 <executions>
                     <execution>
                         <id>ktlint-check</id>
