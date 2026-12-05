@@ -53,6 +53,11 @@ interface FeeApi {
             content = [Content(schema = Schema(implementation = ErrorResponse::class))],
         ),
         ApiResponse(
+            responseCode = "409",
+            description = "The transaction_id was already processed with different details",
+            content = [Content(schema = Schema(implementation = ErrorResponse::class))],
+        ),
+        ApiResponse(
             responseCode = "503",
             description = "The fee workflow (Restate) is unavailable or did not answer in time",
             content = [Content(schema = Schema(implementation = ErrorResponse::class))],

@@ -2,11 +2,13 @@ package com.cashi.feew.controller
 
 import com.cashi.feew.dto.ErrorDetail
 import com.cashi.feew.dto.ErrorResponse
+import com.cashi.feew.exception.AmountTooLargeException
 import com.cashi.feew.exception.AssetTypeMismatchException
 import com.cashi.feew.exception.FeeWorkflowFailedException
 import com.cashi.feew.exception.FeeWorkflowUnavailableException
 import com.cashi.feew.exception.InvalidAmountException
 import com.cashi.feew.exception.InvalidAmountPrecisionException
+import com.cashi.feew.exception.TransactionConflictException
 import com.cashi.feew.exception.UnsupportedTransactionTypeException
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -29,7 +31,11 @@ class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(ErrorResponse(VALIDATION_ERROR, "Request validation failed", details))
     }
 
-    @ExceptionHandler(InvalidAmountException::class, InvalidAmountPrecisionException::class)
+    @ExceptionHandler(
+        InvalidAmountException::class,
+        InvalidAmountPrecisionException::class,
+        AmountTooLargeException::class,
+    )
     fun handleInvalidAmount(ex: IllegalArgumentException): ResponseEntity<ErrorResponse> =
         ResponseEntity.badRequest().body(
             ErrorResponse(
@@ -64,6 +70,12 @@ class GlobalExceptionHandler {
     fun handleUnsupportedType(ex: UnsupportedTransactionTypeException): ResponseEntity<ErrorResponse> =
         ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(
             ErrorResponse("UNSUPPORTED_TRANSACTION_TYPE", ex.message ?: "Unsupported transaction type"),
+        )
+
+    @ExceptionHandler(TransactionConflictException::class)
+    fun handleConflict(ex: TransactionConflictException): ResponseEntity<ErrorResponse> =
+        ResponseEntity.status(HttpStatus.CONFLICT).body(
+            ErrorResponse("TRANSACTION_CONFLICT", ex.message ?: "Transaction already processed with different details"),
         )
 
     @ExceptionHandler(FeeWorkflowUnavailableException::class)

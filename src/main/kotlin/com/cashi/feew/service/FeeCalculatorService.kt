@@ -1,5 +1,6 @@
 package com.cashi.feew.service
 
+import com.cashi.feew.exception.AmountTooLargeException
 import com.cashi.feew.exception.AssetTypeMismatchException
 import com.cashi.feew.exception.InvalidAmountException
 import com.cashi.feew.exception.InvalidAmountPrecisionException
@@ -26,6 +27,9 @@ class FeeCalculatorService(
         val maxDecimals = FeeConstants.DECIMAL_PLACES
         if (transaction.amount.stripTrailingZeros().scale() > maxDecimals) {
             throw InvalidAmountPrecisionException(transaction.amount, maxDecimals)
+        }
+        if (transaction.amount > FeeConstants.MAX_AMOUNT) {
+            throw AmountTooLargeException(transaction.amount, FeeConstants.MAX_AMOUNT)
         }
         if (transaction.type !in rulesByType) throw UnsupportedTransactionTypeException(transaction.type.displayName)
     }

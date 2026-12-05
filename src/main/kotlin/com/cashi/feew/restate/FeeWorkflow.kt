@@ -1,5 +1,6 @@
 package com.cashi.feew.restate
 
+import com.cashi.feew.exception.AmountTooLargeException
 import com.cashi.feew.exception.AssetTypeMismatchException
 import com.cashi.feew.exception.InvalidAmountException
 import com.cashi.feew.exception.InvalidAmountPrecisionException
@@ -40,6 +41,8 @@ class FeeWorkflow(
                 } catch (e: InvalidAmountException) {
                     throw TerminalException(400, e.message)
                 } catch (e: InvalidAmountPrecisionException) {
+                    throw TerminalException(400, e.message)
+                } catch (e: AmountTooLargeException) {
                     throw TerminalException(400, e.message)
                 } catch (e: AssetTypeMismatchException) {
                     throw TerminalException(400, e.message)

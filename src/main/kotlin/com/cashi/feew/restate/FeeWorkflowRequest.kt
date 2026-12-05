@@ -17,6 +17,13 @@ data class FeeWorkflowRequest(
 ) {
     fun toFeeTransaction() = FeeTransaction(transactionId, amount, asset, assetType, type)
 
+    fun sameDetailsAs(transaction: FeeTransaction) =
+        transactionId == transaction.transactionId &&
+            amount.compareTo(transaction.amount) == 0 &&
+            asset == transaction.asset &&
+            assetType == transaction.assetType &&
+            type == transaction.type
+
     companion object {
         fun of(transaction: FeeTransaction) =
             FeeWorkflowRequest(

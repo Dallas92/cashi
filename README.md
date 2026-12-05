@@ -45,7 +45,7 @@ Supported transaction types:
 | Bill Payment | 0.25% | Standard fee rate of 0.25% |
 | International Transfer | 1.5% | Premium fee rate of 1.5% |
 
-Assets: `USD` and `EUR` are `FIAT`; `BTC`, `ETH` and `USDT` are `CRYPTO`. The asset must match `asset_type`. Amounts have at most two decimals; the fee is rounded half up to two decimals.
+Assets: `USD` and `EUR` are `FIAT`; `BTC`, `ETH` and `USDT` are `CRYPTO`. The asset must match `asset_type`. Amounts are positive, have at most two decimals and are at most 1,000,000,000; the fee is rounded half up to two decimals.
 
 ## Architecture
 
@@ -123,6 +123,7 @@ Ports: application 8080, Restate ingress 8081, Restate admin 9070, the applicati
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/cashi`, `user`, `password` | Database connection |
 | `API_USERNAME`, `API_PASSWORD` | `fee-client`, `fee-secret` | Credentials callers must send |
 | `RESTATE_INGRESS_URL` | `http://localhost:8081` | Where the app starts workflows |
+| `LOG_LEVEL`, `APP_LOG_LEVEL` | `INFO`, `INFO` | Log level for everything, and for the application's own `com.cashi.feew` packages |
 | `FEE_WORKFLOW_TIMEOUT` | `10s` | How long a request waits for the workflow before answering 503 |
 | `SWAGGER_ENABLED` | `true` | Set to `false` to turn off Swagger UI and the OpenAPI spec |
 
@@ -160,9 +161,10 @@ Errors share one JSON shape, `{"error": "...", "message": "...", "details": [...
 
 | Status | `error` | When |
 |--------|---------|------|
-| 400 | `VALIDATION_ERROR` | A field is missing or invalid, the amount is not positive or has too many decimals, or `asset_type` does not match `asset` (`details` names the field) |
+| 400 | `VALIDATION_ERROR` | A field is missing or invalid, the amount is not positive, has too many decimals or is above 1,000,000,000, or `asset_type` does not match `asset` (`details` names the field) |
 | 400 | `MALFORMED_REQUEST` | The body is not JSON, or has an unknown `asset`, `asset_type` or `type` |
 | 401 | `UNAUTHORIZED` | Credentials missing or wrong |
+| 409 | `TRANSACTION_CONFLICT` | The `transaction_id` was already processed with different details (amount, asset, asset type or type) |
 | 500 | `WORKFLOW_FAILED` | The workflow failed |
 | 503 | `WORKFLOW_UNAVAILABLE` | Restate cannot be reached or did not answer in time |
 
@@ -173,7 +175,7 @@ Every log line written while handling a request carries the trace ID and span ID
 ## Design decisions and trade-offs
 
 - **The charge is simulated.** There is no payment system to call, so the charge step only returns a reference (`charge_<transaction_id>`). It is a real durable step, so a real payment call can replace it without changing the workflow.
-- **Idempotency by `transaction_id`.** The workflow key is the `transaction_id`. Submitting the same one again attaches to the first run and returns its stored result: one charge, one row. Restate keeps a finished workflow for only 24 hours by default, so the workflow also looks the `transaction_id` up in the database first: if a row exists it returns that stored result without charging, however long ago it was recorded. A different payload under an already used id gets the first result back.
+- **Idempotency by `transaction_id`.** The workflow key is the `transaction_id`. Submitting the same one again attaches to the first run and returns its stored result: one charge, one row. Restate keeps a finished workflow for only 24 hours by default, so the workflow also looks the `transaction_id` up in the database first: if a row exists it returns that stored result without charging, however long ago it was recorded. The same details written differently (`1000` and `1000.00`) are a repeat and get the stored result. Different details under an already used id are a conflict: the API answers 409 `TRANSACTION_CONFLICT`, charges nothing and leaves the stored row unchanged.
 - **Rounding.** The fee is rounded half up to two decimals, for fiat and crypto alike (`rate` stays exact, for example 0.0015). Amounts with more than two decimals are rejected rather than rounded.
 - **Validate first, then start the workflow.** The controller checks the request before calling Restate, so bad input is a fast 400 and nothing is charged. The workflow checks again, and a validation failure inside it is a terminal error that Restate does not retry.
 - **Fail clearly when Restate is down.** The request waits for the workflow at most `FEE_WORKFLOW_TIMEOUT`, then answers 503 instead of hanging.
