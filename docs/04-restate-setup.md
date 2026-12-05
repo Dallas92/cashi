@@ -17,3 +17,5 @@ As a **developer**, I want a Restate server running locally and our Kotlin servi
 
 - Restate runs in Docker and the app runs on the host, so the container must reach the app (for example through `host.docker.internal`). This will be documented.
 - Adds the Restate Kotlin SDK to `pom.xml`, with comments like the other dependencies.
+- The app registers itself with Restate on startup (`RestateRegistrar`); if Restate is down it logs a warning and keeps running.
+- Handlers use the SDK's reflection style: no `ctx` parameter, the first parameter is the request body.

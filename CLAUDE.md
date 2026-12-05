@@ -6,11 +6,11 @@ Cashi technology challenge: a REST API (`POST /transaction/fee`) that calculates
 
 - Kotlin, Spring Boot 4, Java 21, Maven (use the wrapper: `./mvnw`)
 - Postgres via Docker Compose, Liquibase migrations, Spring Data JPA
-- Restate for workflow execution (not added yet)
+- Restate for workflow execution: server in Docker Compose (service `restate`: ingress 8081, admin 9070), Kotlin SDK Spring starter; the app serves its services on port 9080 and `RestateRegistrar` registers it at startup (`restate.registration.*`, disabled in the `test` profile). Handlers use the reflection style: the first parameter is the request body, there is no `ctx` parameter. The SDK needs Jackson 2 `databind`, added to `pom.xml`
 
 ## Run and test
 
-- Start the database: `docker compose up -d` (stop with `docker compose down`)
+- Start the database and Restate: `docker compose up -d` (stop with `docker compose down`)
 - Run the app: `./mvnw spring-boot:run`
 - Tests: `./mvnw test` (no database needed: tests use in-memory H2 in PostgreSQL mode through the `test` profile)
 - Format code: `./mvnw ktlint:format`; check: `./mvnw ktlint:check` (ktlint, rules in `.editorconfig`)
